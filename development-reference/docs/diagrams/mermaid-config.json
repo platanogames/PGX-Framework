@@ -1,0 +1,33 @@
+{
+  "startOnLoad": false,
+  "securityLevel": "strict",
+  "htmlLabels": false,
+  "theme": "dark",
+  "themeVariables": {
+    "darkMode": true,
+    "primaryColor": "#111128",
+    "primaryTextColor": "#e8e8f0",
+    "primaryBorderColor": "#7f00ff",
+    "lineColor": "#9292ad",
+    "secondaryColor": "#111128",
+    "tertiaryColor": "#0a0a1a",
+    "fontFamily": "Inter, Segoe UI, sans-serif",
+    "fontSize": "15px"
+  },
+  "flowchart": {
+    "htmlLabels": false,
+    "useMaxWidth": false,
+    "curve": "linear",
+    "nodeSpacing": 20,
+    "rankSpacing": 28,
+    "padding": 12,
+    "wrappingWidth": 180
+  },
+  "sequence": {
+    "useMaxWidth": false,
+    "wrap": true,
+    "actorMargin": 25,
+    "width": 130,
+    "noteMargin": 10
+  }
+}

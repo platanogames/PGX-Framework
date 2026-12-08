@@ -10,6 +10,12 @@ PGX reúne sistemas y herramientas de Unreal bajo un flujo común de configuraci
 **Pruébalo:** abre [`Samples/PGXDemo`](versions/pgx-v0.1.1/ue-5.7.4/Samples/PGXDemo/) — pulsa E, cambia el estado, guarda un contador, reinicia, léelo de vuelta.
 [English](README.md) | Español
 
+## Guías de desarrollo con diagramas
+
+[26 guías de plugins en español](development-reference/docs/plugins/catalog.es.md) · [English](development-reference/docs/plugins/catalog.md) · [Wiki en español](https://platanogames.github.io/PGXFramework/es/wiki/index.html#plugin-guides).
+
+Son las guías de la candidata de desarrollo, no otra versión descargable. Cada ficha integra el diagrama de módulos y dependencias, su fuente Mermaid y los límites del plugin. Para una versión publicada, usa la documentación de su instantánea.
+
 ## Versiones
 
 | Versión | Estado | Unreal Engine | Instantánea |

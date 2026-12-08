@@ -10,6 +10,12 @@ PGX puts Unreal systems and tools under one shared flow for configuration, exten
 **Try it:** open [`Samples/PGXDemo`](versions/pgx-v0.1.1/ue-5.7.4/Samples/PGXDemo/) — press E, change state, save a counter, restart, read it back.
 [English](README.md) | [Español](README.es.md)
 
+## Development guides with diagrams
+
+[26 English plugin guides](development-reference/docs/plugins/catalog.md) · [Español](development-reference/docs/plugins/catalog.es.md) · [Website wiki](https://platanogames.github.io/PGXFramework/wiki/index.html#plugin-guides).
+
+These are guides to the development candidate, not another downloadable release. Each plugin page embeds its module and dependency diagram, links its Mermaid source and states its scope. For a published version, use the documentation in that snapshot.
+
 ## Releases
 
 | Version | Status | Unreal Engine | Snapshot |
