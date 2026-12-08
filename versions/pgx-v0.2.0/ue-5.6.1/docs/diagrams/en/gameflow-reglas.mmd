@@ -1,0 +1,10 @@
+flowchart TD
+  accTitle: GameFlow: do the rules allow this destination?
+  accDescr: The rule is looked up for the source state. With no rule, this check passes. A configured allowlist or a matching veto can reject the transition. Passing does not guarantee application.
+  A["Source state and destination"] --> B{"Rule for that source state?"}
+  B -->|No| OK["Pass the rule check"]
+  B -->|Yes| C{"Is the allowlist empty or does an allowed branch match?"}
+  C -->|No| NO["Reject the transition"]
+  C -->|Yes| D{"Does any veto match the destination?"}
+  D -->|Yes| NO
+  D -->|No| OK

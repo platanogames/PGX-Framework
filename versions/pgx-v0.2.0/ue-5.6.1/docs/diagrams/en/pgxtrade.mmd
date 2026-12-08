@@ -1,0 +1,10 @@
+flowchart LR
+  accTitle: Architecture of PGXTrade
+  accDescr: PGXTrade: 2 declared modules and 1 enabled plugin dependency in its descriptor. This is not an execution order.
+  P["PGXTrade"]
+  M0["PGXTradeRuntime"]
+  P -->|Runtime| M0
+  M1["PGXTradeEditor"]
+  P -->|Editor| M1
+  D0["PGXCore"]
+  P -. requires .-> D0

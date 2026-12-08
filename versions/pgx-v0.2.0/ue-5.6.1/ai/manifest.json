@@ -1,0 +1,2605 @@
+{
+  "demo_reference": {
+    "automation_test_prefix": "PGX.Demo",
+    "demonstrated_systems": [
+      "PGXCore (Messages)",
+      "PGXGameFlow",
+      "PGXSave",
+      "PGXInput (InputBuffer)"
+    ],
+    "project": "Samples/PGXDemo/PGXDemo.uproject",
+    "readme": "Samples/PGXDemo/README.md"
+  },
+  "entry_points": [
+    "AGENTS.md",
+    "llms.txt",
+    "ai/manifest.json"
+  ],
+  "maturity_groups": [
+    {
+      "id": "foundation",
+      "label": "Foundation",
+      "plugins": [
+        "PGXCore"
+      ]
+    },
+    {
+      "id": "established-preview",
+      "label": "Established preview systems",
+      "plugins": [
+        "PGXAudio",
+        "PGXGameFlow",
+        "PGXLoading",
+        "PGXMGOS",
+        "PGXPSO",
+        "PGXSave"
+      ]
+    },
+    {
+      "id": "functional-preview",
+      "label": "Functional previews",
+      "plugins": [
+        "PGXAbility",
+        "PGXCrafting",
+        "PGXInput",
+        "PGXInteraction",
+        "PGXInventory",
+        "PGXSpawn",
+        "PGXTrade"
+      ]
+    },
+    {
+      "id": "structured-preview",
+      "label": "Structured previews",
+      "plugins": [
+        "PGXAI",
+        "PGXCamera",
+        "PGXColony",
+        "PGXEnvironment",
+        "PGXUI",
+        "PGXVehicles"
+      ]
+    },
+    {
+      "id": "editor-tooling",
+      "label": "Editor and verification tools",
+      "plugins": [
+        "PGXDocs",
+        "PGXEditorTools",
+        "PGXScaffold",
+        "PGXSimHarness",
+        "PGXTutorials",
+        "PGXVersionControl"
+      ]
+    }
+  ],
+  "module_count": 48,
+  "pack_type": "pgx-ai-ready-manifest",
+  "plugin_count": 26,
+  "plugins": [
+    {
+      "automation_test_count": 36,
+      "automation_test_prefixes": [
+        "PGX.Core",
+        "PGX.CoreEditor",
+        "PGX.Editor",
+        "PGX.Message"
+      ],
+      "blueprint_libraries": [
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Blueprints/PGXBlueprintLibrary.h",
+          "name": "UPGXBlueprintLibrary"
+        },
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Construction/PGXConstructionTestUtility.h",
+          "name": "UPGXConstructionTestUtility"
+        },
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/EventHandler/PGXEventHandlerBlueprintLibrary.h",
+          "name": "UPGXEventHandlerBlueprintLibrary"
+        },
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/EventHandler/PGXEventHandlerTestUtility.h",
+          "name": "UPGXEventHandlerTestUtility"
+        },
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Logging/PGXLogBlueprintLibrary.h",
+          "name": "UPGXLogBlueprintLibrary"
+        },
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Logging/PGXLogTestUtility.h",
+          "name": "UPGXLogTestUtility"
+        },
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Messages/PGXMessageBlueprintLibrary.h",
+          "name": "UPGXMessageBlueprintLibrary"
+        },
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Messages/PGXMessageTestUtility.h",
+          "name": "UPGXMessageTestUtility"
+        },
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Profile/PGXProfileBlueprintLibrary.h",
+          "name": "UPGXProfileBlueprintLibrary"
+        },
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Profile/PGXProfileDeviceProfileBridge.h",
+          "name": "UPGXProfileDeviceProfileBridge"
+        },
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Profile/PGXProfileTestUtility.h",
+          "name": "UPGXProfileTestUtility"
+        },
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Registry/PGXRegistryBlueprintLibrary.h",
+          "name": "UPGXRegistryBlueprintLibrary"
+        },
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Registry/PGXRegistryTestUtility.h",
+          "name": "UPGXRegistryTestUtility"
+        }
+      ],
+      "components": [
+        {
+          "base": "UActorComponent",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Base/PGXBaseComponent.h",
+          "name": "UPGXBaseComponent"
+        }
+      ],
+      "current_boundary": "Foundation for the selected plugin graph",
+      "data_assets": [
+        {
+          "base": "UPGXConfigDataAsset",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Construction/PGXClassConstruction.h",
+          "name": "UPGXClassConstruction"
+        },
+        {
+          "base": "UPGXDataAsset",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Data/PGXConfigDataAsset.h",
+          "name": "UPGXConfigDataAsset"
+        },
+        {
+          "base": "UPrimaryDataAsset",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Base/PGXDataAsset.h",
+          "name": "UPGXDataAsset"
+        },
+        {
+          "base": "UDataTable",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Tables/PGXDataTableAsset.h",
+          "name": "UPGXDataTableAsset"
+        },
+        {
+          "base": "UPGXConfigDataAsset",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/EventHandler/PGXEventHandlerConfig.h",
+          "name": "UPGXEventHandlerConfig"
+        },
+        {
+          "base": "UPGXConfigDataAsset",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Data/PGXLogConfig.h",
+          "name": "UPGXLogConfig"
+        },
+        {
+          "base": "UPrimaryDataAsset",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Data/PGXLogDomainConfig.h",
+          "name": "UPGXLogDomainConfig"
+        },
+        {
+          "base": "UPGXConfigDataAsset",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Messages/PGXMessageConfig.h",
+          "name": "UPGXMessageConfig"
+        },
+        {
+          "base": "UPGXDataAsset",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Data/PGXObjectDataAsset.h",
+          "name": "UPGXObjectDataAsset"
+        },
+        {
+          "base": "UPGXConfigDataAsset",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Profile/PGXPlatformConfig.h",
+          "name": "UPGXPlatformConfig"
+        },
+        {
+          "base": "UPGXConfigDataAsset",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Profile/PGXProjectProfileConfig.h",
+          "name": "UPGXProjectProfileConfig"
+        },
+        {
+          "base": "UPGXDataAsset",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Registry/PGXRegistryDefinition.h",
+          "name": "UPGXRegistryDefinition"
+        }
+      ],
+      "description": "Core architectural foundation for the PGX framework. Provides base types, interfaces, and subsystems for modular game development.",
+      "descriptor": "Plugins/PGXCore/PGXCore.uplugin",
+      "doc_path": "ai/plugins/PGXCore.md",
+      "editor_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXCoreEditor",
+          "type": "Editor"
+        },
+        {
+          "loading_phase": "Default",
+          "name": "PGXCoreNodes",
+          "type": "UncookedOnly"
+        },
+        {
+          "loading_phase": "Default",
+          "name": "PGXCoreDeveloper",
+          "type": "DeveloperTool"
+        },
+        {
+          "loading_phase": "Default",
+          "name": "PGXRegistryEditor",
+          "type": "Editor"
+        }
+      ],
+      "friendly_name": "PGX Core",
+      "gameplay_tag_prefixes": [
+        "PGX.Event",
+        "PGX.EventHandler",
+        "PGX.GameFlow",
+        "PGX.Log",
+        "PGX.Message",
+        "PGX.Profile",
+        "PGX.Save",
+        "PGX.State",
+        "PGX.System",
+        "PGX.Trace"
+      ],
+      "implemented_responsibility": "Shared types, subsystems, configuration, registry, messages, event handlers, logging, trace, observability, validation and editor primitives",
+      "interfaces": [
+        {
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Interfaces/PGXConfigurable.h",
+          "name": "UPGXConfigurable"
+        },
+        {
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Interfaces/PGXInitializable.h",
+          "name": "UPGXInitializable"
+        },
+        {
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Observability/PGXObservable.h",
+          "name": "UPGXObservable"
+        },
+        {
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Interfaces/PGXPoolable.h",
+          "name": "UPGXPoolable"
+        },
+        {
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Interfaces/PGXProfileAware.h",
+          "name": "UPGXProfileAware"
+        },
+        {
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Interfaces/PGXSaveable.h",
+          "name": "UPGXSaveable"
+        },
+        {
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Simulation/IPGXSimulatableInterface.h",
+          "name": "UPGXSimulatableInterface"
+        },
+        {
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Interfaces/PGXTaggedRegistry.h",
+          "name": "UPGXTaggedRegistry"
+        },
+        {
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Interfaces/PGXValidatable.h",
+          "name": "UPGXValidatable"
+        }
+      ],
+      "maturity_group": "foundation",
+      "maturity_label": "Foundation",
+      "message_structs": [
+        {
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Messages/PGXBridgeMessages.h",
+          "name": "FPGXBridgeAudioRequest"
+        },
+        {
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Messages/PGXBridgeMessages.h",
+          "name": "FPGXBridgeGameFlowTransitionRequest"
+        },
+        {
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Profile/PGXProfileBuildValidator.h",
+          "name": "FPGXBuildValidationResult"
+        },
+        {
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/EventHandler/PGXEventHandlerTypes.h",
+          "name": "FPGXEventContext"
+        },
+        {
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/EventHandler/PGXEventHandlerTypes.h",
+          "name": "FPGXEventHandlerInfo"
+        },
+        {
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Profile/PGXPlatformBudgets.h",
+          "name": "FPGXEventHandlerPlatformBudgets"
+        },
+        {
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/EventHandler/PGXEventHandlerTypes.h",
+          "name": "FPGXEventHandlerRow"
+        },
+        {
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Messages/PGXMessage.h",
+          "name": "FPGXMessage"
+        },
+        {
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Messages/PGXMessage.h",
+          "name": "FPGXMessageFilter"
+        },
+        {
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Messages/PGXMessage.h",
+          "name": "FPGXMessageListenerData"
+        },
+        {
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Messages/PGXMessage.h",
+          "name": "FPGXMessageListenerHandle"
+        },
+        {
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Profile/PGXPlatformBudgets.h",
+          "name": "FPGXMessagePlatformBudgets"
+        },
+        {
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Messages/PGXMessage.h",
+          "name": "FPGXMessageRecord"
+        },
+        {
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Messages/PGXMessage.h",
+          "name": "FPGXMessageStats"
+        },
+        {
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Messages/PGXMessageTestUtility.h",
+          "name": "FPGXTestChildMessage"
+        },
+        {
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Observability/PGXValidationResult.h",
+          "name": "FPGXValidationResult"
+        }
+      ],
+      "name": "PGXCore",
+      "pgx_module_dependencies": [],
+      "plugin_dependencies": [
+        "SlateIM"
+      ],
+      "public_header_count": 232,
+      "runtime_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXCoreRuntime",
+          "type": "Runtime"
+        }
+      ],
+      "settings": [
+        {
+          "base": "UPGXSettings",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Construction/PGXConstructionSettings.h",
+          "name": "UPGXConstructionSettings"
+        },
+        {
+          "base": "UDeveloperSettings",
+          "header": "Plugins/PGXCore/Source/PGXCoreEditor/Public/Settings/PGXEditorSettings.h",
+          "name": "UPGXEditorSettings"
+        },
+        {
+          "base": "UPGXSettings",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/EventHandler/PGXEventHandlerSettings.h",
+          "name": "UPGXEventHandlerSettings"
+        },
+        {
+          "base": "UPGXSettings",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Logging/PGXLogSettings.h",
+          "name": "UPGXLogSettings"
+        },
+        {
+          "base": "UPGXSettings",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Messages/PGXMessageSettings.h",
+          "name": "UPGXMessageSettings"
+        },
+        {
+          "base": "UPGXSettings",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Profile/PGXProfileSettings.h",
+          "name": "UPGXProfileSettings"
+        },
+        {
+          "base": "UPGXSettings",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Registry/PGXRegistrySettings.h",
+          "name": "UPGXRegistrySettings"
+        },
+        {
+          "base": "UDeveloperSettings",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Base/PGXSettings.h",
+          "name": "UPGXSettings"
+        },
+        {
+          "base": "UObject",
+          "header": "Plugins/PGXCore/Source/PGXCoreEditor/Public/Validation/PGXFrameworkValidator.h",
+          "name": "UPGXValidationSettings"
+        }
+      ],
+      "subsystems": [
+        {
+          "base": "UGameInstanceSubsystem",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Subsystems/PGXAPIManager.h",
+          "name": "UPGXAPIManager"
+        },
+        {
+          "base": "UGameInstanceSubsystem",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Subsystems/PGXConfigSubsystem.h",
+          "name": "UPGXConfigSubsystem"
+        },
+        {
+          "base": "UGameInstanceSubsystem",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Subsystems/PGXCoreTaggedRegistrySubsystem.h",
+          "name": "UPGXCoreTaggedRegistrySubsystem"
+        },
+        {
+          "base": "UGameInstanceSubsystem",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Registry/PGXDataRegistrySubsystem.h",
+          "name": "UPGXDataRegistrySubsystem"
+        },
+        {
+          "base": "UEngineSubsystem",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Base/PGXEngineSubsystem.h",
+          "name": "UPGXEngineSubsystem"
+        },
+        {
+          "base": "UPGXGameInstanceSubsystem",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/EventHandler/PGXEventHandlerSubsystem.h",
+          "name": "UPGXEventHandlerSubsystem"
+        },
+        {
+          "base": "UGameInstanceSubsystem",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Base/PGXGameInstanceSubsystem.h",
+          "name": "UPGXGameInstanceSubsystem"
+        },
+        {
+          "base": "UGameInstanceSubsystem",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Subsystems/PGXLogSubsystem.h",
+          "name": "UPGXLogSubsystem"
+        },
+        {
+          "base": "UPGXGameInstanceSubsystem",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Messages/PGXMessageSubsystem.h",
+          "name": "UPGXMessageSubsystem"
+        },
+        {
+          "base": "UGameInstanceSubsystem",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Subsystems/PGXObjectPoolSubsystem.h",
+          "name": "UPGXObjectPoolSubsystem"
+        },
+        {
+          "base": "UWorldSubsystem",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Subsystems/PGXObjectStateSubsystem.h",
+          "name": "UPGXObjectStateSubsystem"
+        },
+        {
+          "base": "UGameInstanceSubsystem",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Subsystems/PGXPluginSupport.h",
+          "name": "UPGXPluginSupport"
+        },
+        {
+          "base": "UPGXGameInstanceSubsystem",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Profile/PGXProfileSubsystem.h",
+          "name": "UPGXProfileSubsystem"
+        },
+        {
+          "base": "UGameInstanceSubsystem",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Subsystems/PGXProgressionSubsystem.h",
+          "name": "UPGXProgressionSubsystem"
+        },
+        {
+          "base": "UGameInstanceSubsystem",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Subsystems/PGXSettingsSubsystem.h",
+          "name": "UPGXSettingsSubsystem"
+        },
+        {
+          "base": "UGameInstanceSubsystem",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Subsystems/PGXSubsystemManager.h",
+          "name": "UPGXSubsystemManager"
+        },
+        {
+          "base": "UGameInstanceSubsystem",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Tags/PGXTagManager.h",
+          "name": "UPGXTagManager"
+        },
+        {
+          "base": "UWorldSubsystem",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Construction/PGXWorldConstructionSubsystem.h",
+          "name": "UPGXWorldConstructionSubsystem"
+        },
+        {
+          "base": "UWorldSubsystem",
+          "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Base/PGXWorldSubsystem.h",
+          "name": "UPGXWorldSubsystem"
+        }
+      ],
+      "version_name": "0.4.0"
+    },
+    {
+      "automation_test_count": 17,
+      "automation_test_prefixes": [
+        "PGX.GameFlow"
+      ],
+      "blueprint_libraries": [
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXGameFlow/Source/PGXGameFlowRuntime/Public/PGXGameFlowBlueprintLibrary.h",
+          "name": "UPGXGameFlowBlueprintLibrary"
+        },
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXGameFlow/Source/PGXGameFlowRuntime/Public/PGXGameFlowTestUtility.h",
+          "name": "UPGXGameFlowTestUtility"
+        }
+      ],
+      "components": [],
+      "current_boundary": "APIs may change during the preview",
+      "data_assets": [
+        {
+          "base": "UPGXConfigDataAsset",
+          "header": "Plugins/PGXGameFlow/Source/PGXGameFlowRuntime/Public/PGXFlowRulesConfig.h",
+          "name": "UPGXFlowRulesConfig"
+        },
+        {
+          "base": "UPGXConfigDataAsset",
+          "header": "Plugins/PGXGameFlow/Source/PGXGameFlowRuntime/Public/PGXGameFlowConfig.h",
+          "name": "UPGXGameFlowConfig"
+        }
+      ],
+      "description": "Game flow state machine with Gameplay Tag-based phases, transitions, and session management.",
+      "descriptor": "Plugins/PGXGameFlow/PGXGameFlow.uplugin",
+      "doc_path": "ai/plugins/PGXGameFlow.md",
+      "editor_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXGameFlowEditor",
+          "type": "Editor"
+        }
+      ],
+      "friendly_name": "PGX GameFlow",
+      "gameplay_tag_prefixes": [
+        "PGX.GameFlow",
+        "PGX.Loading"
+      ],
+      "implemented_responsibility": "Multi-channel Gameplay Tag state machine, rules, history and session state",
+      "interfaces": [],
+      "maturity_group": "established-preview",
+      "maturity_label": "Established preview systems",
+      "message_structs": [
+        {
+          "header": "Plugins/PGXGameFlow/Source/PGXGameFlowRuntime/Public/PGXGameFlowTypes.h",
+          "name": "FPGXFlowResult"
+        }
+      ],
+      "name": "PGXGameFlow",
+      "pgx_module_dependencies": [
+        "PGXCoreEditor",
+        "PGXCoreRuntime"
+      ],
+      "plugin_dependencies": [
+        "PGXCore"
+      ],
+      "public_header_count": 14,
+      "runtime_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXGameFlowRuntime",
+          "type": "Runtime"
+        }
+      ],
+      "settings": [
+        {
+          "base": "UPGXSettings",
+          "header": "Plugins/PGXGameFlow/Source/PGXGameFlowRuntime/Public/PGXGameFlowSettings.h",
+          "name": "UPGXGameFlowSettings"
+        }
+      ],
+      "subsystems": [
+        {
+          "base": "UPGXGameInstanceSubsystem",
+          "header": "Plugins/PGXGameFlow/Source/PGXGameFlowRuntime/Public/PGXGameFlowSubsystem.h",
+          "name": "UPGXGameFlowSubsystem"
+        },
+        {
+          "base": "UGameInstanceSubsystem",
+          "header": "Plugins/PGXGameFlow/Source/PGXGameFlowRuntime/Public/PGXLevelTransitionSubsystem.h",
+          "name": "UPGXLevelTransitionSubsystem"
+        },
+        {
+          "base": "UGameInstanceSubsystem",
+          "header": "Plugins/PGXGameFlow/Source/PGXGameFlowRuntime/Public/PGXSessionManager.h",
+          "name": "UPGXSessionManager"
+        }
+      ],
+      "version_name": "1.0.0"
+    },
+    {
+      "automation_test_count": 11,
+      "automation_test_prefixes": [
+        "PGX.Save"
+      ],
+      "blueprint_libraries": [
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXSave/Source/PGXSaveRuntime/Public/PGXSaveBlueprintLibrary.h",
+          "name": "UPGXSaveBlueprintLibrary"
+        },
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXSave/Source/PGXSaveRuntime/Public/PGXSaveTestUtility.h",
+          "name": "UPGXSaveTestUtility"
+        }
+      ],
+      "components": [],
+      "current_boundary": "Project-specific data compatibility remains the integrator's responsibility",
+      "data_assets": [
+        {
+          "base": "UPGXConfigDataAsset",
+          "header": "Plugins/PGXSave/Source/PGXSaveRuntime/Public/PGXSaveConfig.h",
+          "name": "UPGXSaveConfig"
+        }
+      ],
+      "description": "Complete save/load system with slots, auto-save, versioning, and cloud save abstraction.",
+      "descriptor": "Plugins/PGXSave/PGXSave.uplugin",
+      "doc_path": "ai/plugins/PGXSave.md",
+      "editor_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXSaveNodes",
+          "type": "UncookedOnly"
+        }
+      ],
+      "friendly_name": "PGX Save",
+      "gameplay_tag_prefixes": [],
+      "implemented_responsibility": "Slots, domains, async save/load, serialization, backup, versioning, migrations and storage providers",
+      "interfaces": [],
+      "maturity_group": "established-preview",
+      "maturity_label": "Established preview systems",
+      "message_structs": [],
+      "name": "PGXSave",
+      "pgx_module_dependencies": [
+        "PGXCoreRuntime"
+      ],
+      "plugin_dependencies": [
+        "PGXCore"
+      ],
+      "public_header_count": 20,
+      "runtime_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXSaveRuntime",
+          "type": "Runtime"
+        }
+      ],
+      "settings": [
+        {
+          "base": "UPGXSettings",
+          "header": "Plugins/PGXSave/Source/PGXSaveRuntime/Public/PGXSaveSettings.h",
+          "name": "UPGXSaveSettings"
+        }
+      ],
+      "subsystems": [
+        {
+          "base": "UPGXGameInstanceSubsystem",
+          "header": "Plugins/PGXSave/Source/PGXSaveRuntime/Public/PGXSaveSubsystem.h",
+          "name": "UPGXSaveSubsystem"
+        }
+      ],
+      "version_name": "1.0.0"
+    },
+    {
+      "automation_test_count": 17,
+      "automation_test_prefixes": [
+        "PGX.PSO"
+      ],
+      "blueprint_libraries": [
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXPSO/Source/PGXPSORuntime/Public/PGXPSOBlueprintLibrary.h",
+          "name": "UPGXPSOBlueprintLibrary"
+        },
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXPSO/Source/PGXPSORuntime/Public/PGXPSOTestUtility.h",
+          "name": "UPGXPSOTestUtility"
+        }
+      ],
+      "components": [],
+      "current_boundary": "Platform-specific pipelines require project validation",
+      "data_assets": [
+        {
+          "base": "UPGXConfigDataAsset",
+          "header": "Plugins/PGXPSO/Source/PGXPSORuntime/Public/PGXPSOWarmUpConfig.h",
+          "name": "UPGXPSOWarmUpConfig"
+        }
+      ],
+      "description": "Pipeline State Object warm-up and recording system. Data-driven PSO precaching via Config DataAssets, batched material loading, deduplication, and editor tools for Active Audit workflows.",
+      "descriptor": "Plugins/PGXPSO/PGXPSO.uplugin",
+      "doc_path": "ai/plugins/PGXPSO.md",
+      "editor_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXPSOEditor",
+          "type": "Editor"
+        }
+      ],
+      "friendly_name": "PGX PSO System",
+      "gameplay_tag_prefixes": [
+        "PGX.Loading",
+        "PGX.PSO"
+      ],
+      "implemented_responsibility": "Data-driven PSO warm-up, batching, deduplication, recording/export and contextual activation",
+      "interfaces": [],
+      "maturity_group": "established-preview",
+      "maturity_label": "Established preview systems",
+      "message_structs": [],
+      "name": "PGXPSO",
+      "pgx_module_dependencies": [
+        "PGXCoreEditor",
+        "PGXCoreRuntime"
+      ],
+      "plugin_dependencies": [
+        "PGXCore"
+      ],
+      "public_header_count": 11,
+      "runtime_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXPSORuntime",
+          "type": "Runtime"
+        }
+      ],
+      "settings": [
+        {
+          "base": "UDeveloperSettings",
+          "header": "Plugins/PGXPSO/Source/PGXPSORuntime/Public/PGXPSOSettings.h",
+          "name": "UPGXPSOSettings"
+        }
+      ],
+      "subsystems": [
+        {
+          "base": "UPGXGameInstanceSubsystem",
+          "header": "Plugins/PGXPSO/Source/PGXPSORuntime/Public/PGXPSOSubsystem.h",
+          "name": "UPGXPSOSubsystem"
+        }
+      ],
+      "version_name": "2.0.0"
+    },
+    {
+      "automation_test_count": 23,
+      "automation_test_prefixes": [
+        "PGX.Loading"
+      ],
+      "blueprint_libraries": [
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXLoading/Source/PGXLoadingRuntime/Public/PGXLevelFlowBlueprintLibrary.h",
+          "name": "UPGXLevelFlowBlueprintLibrary"
+        },
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXLoading/Source/PGXLoadingRuntime/Public/PGXLevelFlowTestUtility.h",
+          "name": "UPGXLevelFlowTestUtility"
+        },
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXLoading/Source/PGXLoadingRuntime/Public/PGXLoadingBlueprintLibrary.h",
+          "name": "UPGXLoadingBlueprintLibrary"
+        },
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXLoading/Source/PGXLoadingRuntime/Public/PGXLoadingTestUtility.h",
+          "name": "UPGXLoadingTestUtility"
+        }
+      ],
+      "components": [],
+      "current_boundary": "Packaged-target coverage remains open",
+      "data_assets": [
+        {
+          "base": "UPGXConfigDataAsset",
+          "header": "Plugins/PGXLoading/Source/PGXLoadingRuntime/Public/PGXLevelFlowConfig.h",
+          "name": "UPGXLevelFlowConfig"
+        },
+        {
+          "base": "UPGXConfigDataAsset",
+          "header": "Plugins/PGXLoading/Source/PGXLoadingRuntime/Public/PGXLevelProfile.h",
+          "name": "UPGXLevelProfile"
+        },
+        {
+          "base": "UPGXConfigDataAsset",
+          "header": "Plugins/PGXLoading/Source/PGXLoadingRuntime/Public/PGXLoadingConfig.h",
+          "name": "UPGXLoadingConfig"
+        },
+        {
+          "base": "UPGXConfigDataAsset",
+          "header": "Plugins/PGXLoading/Source/PGXLoadingRuntime/Public/PGXLoadingProfile.h",
+          "name": "UPGXLoadingProfile"
+        }
+      ],
+      "description": "Level transition management with data-driven profiles, async loading, deterministic timing, and GameFlow integration.",
+      "descriptor": "Plugins/PGXLoading/PGXLoading.uplugin",
+      "doc_path": "ai/plugins/PGXLoading.md",
+      "editor_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXLoadingEditor",
+          "type": "Editor"
+        }
+      ],
+      "friendly_name": "PGX Loading",
+      "gameplay_tag_prefixes": [
+        "PGX.LevelFlow",
+        "PGX.Loading",
+        "PGX.PSO"
+      ],
+      "implemented_responsibility": "Loading presentation, visual strategies, level flow, streaming and progress",
+      "interfaces": [],
+      "maturity_group": "established-preview",
+      "maturity_label": "Established preview systems",
+      "message_structs": [
+        {
+          "header": "Plugins/PGXLoading/Source/PGXLoadingRuntime/Public/PGXLevelFlowTypes.h",
+          "name": "FPGXLevelFlowResult"
+        },
+        {
+          "header": "Plugins/PGXLoading/Source/PGXLoadingRuntime/Public/PGXLoadingTypes.h",
+          "name": "FPGXLoadingResult"
+        }
+      ],
+      "name": "PGXLoading",
+      "pgx_module_dependencies": [
+        "PGXCoreEditor",
+        "PGXCoreRuntime"
+      ],
+      "plugin_dependencies": [
+        "PGXCore"
+      ],
+      "public_header_count": 33,
+      "runtime_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXLoadingRuntime",
+          "type": "Runtime"
+        }
+      ],
+      "settings": [
+        {
+          "base": "UPGXSettings",
+          "header": "Plugins/PGXLoading/Source/PGXLoadingRuntime/Public/PGXLevelFlowSettings.h",
+          "name": "UPGXLevelFlowSettings"
+        },
+        {
+          "base": "UPGXSettings",
+          "header": "Plugins/PGXLoading/Source/PGXLoadingRuntime/Public/PGXLoadingSettings.h",
+          "name": "UPGXLoadingSettings"
+        }
+      ],
+      "subsystems": [
+        {
+          "base": "UPGXGameInstanceSubsystem",
+          "header": "Plugins/PGXLoading/Source/PGXLoadingRuntime/Public/PGXLevelFlowSubsystem.h",
+          "name": "UPGXLevelFlowSubsystem"
+        },
+        {
+          "base": "UPGXGameInstanceSubsystem",
+          "header": "Plugins/PGXLoading/Source/PGXLoadingRuntime/Public/PGXLoadingSubsystem.h",
+          "name": "UPGXLoadingSubsystem"
+        }
+      ],
+      "version_name": "1.0.0"
+    },
+    {
+      "automation_test_count": 8,
+      "automation_test_prefixes": [
+        "PGX.MGOS"
+      ],
+      "blueprint_libraries": [
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXMGOS/Source/PGXMGOSRuntime/Public/PGXMGOSBlueprintLibrary.h",
+          "name": "UPGXMGOSBlueprintLibrary"
+        },
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXMGOS/Source/PGXMGOSRuntime/Public/PGXMGOSTestUtility.h",
+          "name": "UPGXMGOSTestUtility"
+        }
+      ],
+      "components": [],
+      "current_boundary": "Observation does not replace engine profiling",
+      "data_assets": [
+        {
+          "base": "UPGXConfigDataAsset",
+          "header": "Plugins/PGXMGOS/Source/PGXMGOSRuntime/Public/PGXGCObserverConfig.h",
+          "name": "UPGXGCObserverConfig"
+        }
+      ],
+      "description": "GC Observability System — inference-based garbage collection monitoring, leak detection, and behavioral profiling.",
+      "descriptor": "Plugins/PGXMGOS/PGXMGOS.uplugin",
+      "doc_path": "ai/plugins/PGXMGOS.md",
+      "editor_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXMGOSEditor",
+          "type": "Editor"
+        }
+      ],
+      "friendly_name": "PGX MGOS",
+      "gameplay_tag_prefixes": [
+        "PGX.MGOS",
+        "PGX.System"
+      ],
+      "implemented_responsibility": "Garbage-collection observation, snapshots, baselines, class health and incidents",
+      "interfaces": [],
+      "maturity_group": "established-preview",
+      "maturity_label": "Established preview systems",
+      "message_structs": [],
+      "name": "PGXMGOS",
+      "pgx_module_dependencies": [
+        "PGXCoreEditor",
+        "PGXCoreRuntime"
+      ],
+      "plugin_dependencies": [
+        "PGXCore"
+      ],
+      "public_header_count": 11,
+      "runtime_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXMGOSRuntime",
+          "type": "Runtime"
+        }
+      ],
+      "settings": [
+        {
+          "base": "UPGXSettings",
+          "header": "Plugins/PGXMGOS/Source/PGXMGOSRuntime/Public/PGXMGOSSettings.h",
+          "name": "UPGXMGOSSettings"
+        }
+      ],
+      "subsystems": [
+        {
+          "base": "UPGXEngineSubsystem",
+          "header": "Plugins/PGXMGOS/Source/PGXMGOSRuntime/Public/PGXGCObserverSubsystem.h",
+          "name": "UPGXGCObserverSubsystem"
+        }
+      ],
+      "version_name": "1.0.0"
+    },
+    {
+      "automation_test_count": 23,
+      "automation_test_prefixes": [
+        "PGX.Audio"
+      ],
+      "blueprint_libraries": [
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXAudio/Source/PGXAudioRuntime/Public/PGXAudioBlueprintLibrary.h",
+          "name": "UPGXAudioBlueprintLibrary"
+        },
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXAudio/Source/PGXAudioRuntime/Public/PGXAudioTestUtility.h",
+          "name": "UPGXAudioTestUtility"
+        }
+      ],
+      "components": [
+        {
+          "base": "UActorComponent",
+          "header": "Plugins/PGXAudio/Source/PGXAudioRuntime/Public/Component/PGXAudioComponent.h",
+          "name": "UPGXAudioComponent"
+        }
+      ],
+      "current_boundary": "Cross-platform and packaged-runtime coverage remains limited",
+      "data_assets": [
+        {
+          "base": "UPGXConfigDataAsset",
+          "header": "Plugins/PGXAudio/Source/PGXAudioRuntime/Public/Data/PGXAudioChannelConfig.h",
+          "name": "UPGXAudioChannelConfig"
+        },
+        {
+          "base": "UPGXConfigDataAsset",
+          "header": "Plugins/PGXAudio/Source/PGXAudioRuntime/Public/PGXAudioConfig.h",
+          "name": "UPGXAudioConfig"
+        },
+        {
+          "base": "UPGXConfigDataAsset",
+          "header": "Plugins/PGXAudio/Source/PGXAudioRuntime/Public/Data/PGXAudioDuckingConfig.h",
+          "name": "UPGXAudioDuckingConfig"
+        },
+        {
+          "base": "UPGXConfigDataAsset",
+          "header": "Plugins/PGXAudio/Source/PGXAudioRuntime/Public/Data/PGXAudioProfile.h",
+          "name": "UPGXAudioProfile"
+        },
+        {
+          "base": "UPGXConfigDataAsset",
+          "header": "Plugins/PGXAudio/Source/PGXAudioRuntime/Public/Data/PGXLevelAudioConfig.h",
+          "name": "UPGXLevelAudioConfig"
+        },
+        {
+          "base": "UPGXObjectDataAsset",
+          "header": "Plugins/PGXAudio/Source/PGXAudioRuntime/Public/Data/PGXMusicPlaylist.h",
+          "name": "UPGXMusicPlaylist"
+        },
+        {
+          "base": "UPGXObjectDataAsset",
+          "header": "Plugins/PGXAudio/Source/PGXAudioRuntime/Public/Data/PGXSoundDefinition.h",
+          "name": "UPGXSoundDefinition"
+        }
+      ],
+      "description": "Dual-backend data-driven audio management. Wraps UE Legacy (SoundMix/SoundClass) and AudioModulation (ControlBus) behind unified API. Tag-based channels, sound variant resolution, music management, dialogue queue, 5-layer mix model, HDR/LDR, HRTF, sound pooling, full observability.",
+      "descriptor": "Plugins/PGXAudio/PGXAudio.uplugin",
+      "doc_path": "ai/plugins/PGXAudio.md",
+      "editor_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXAudioEditor",
+          "type": "Editor"
+        }
+      ],
+      "friendly_name": "PGX Audio",
+      "gameplay_tag_prefixes": [
+        "PGX.Audio"
+      ],
+      "implemented_responsibility": "Data-driven playback, channels, music/dialogue, pooling, mixing and legacy/Audio Modulation backends",
+      "interfaces": [],
+      "maturity_group": "established-preview",
+      "maturity_label": "Established preview systems",
+      "message_structs": [
+        {
+          "header": "Plugins/PGXAudio/Source/PGXAudioRuntime/Public/PGXAudioTypes.h",
+          "name": "FPGXAudioBackendSwitchResult"
+        },
+        {
+          "header": "Plugins/PGXAudio/Source/PGXAudioRuntime/Public/PGXAudioTypes.h",
+          "name": "FPGXAudioEventRecord"
+        }
+      ],
+      "name": "PGXAudio",
+      "pgx_module_dependencies": [
+        "PGXCoreEditor",
+        "PGXCoreRuntime"
+      ],
+      "plugin_dependencies": [
+        "AudioModulation",
+        "PGXCore"
+      ],
+      "public_header_count": 26,
+      "runtime_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXAudioRuntime",
+          "type": "Runtime"
+        }
+      ],
+      "settings": [
+        {
+          "base": "UPGXSettings",
+          "header": "Plugins/PGXAudio/Source/PGXAudioRuntime/Public/PGXAudioSettings.h",
+          "name": "UPGXAudioSettings"
+        }
+      ],
+      "subsystems": [
+        {
+          "base": "UPGXWorldSubsystem",
+          "header": "Plugins/PGXAudio/Source/PGXAudioRuntime/Public/Mix/PGXAudioMixSubsystem.h",
+          "name": "UPGXAudioMixSubsystem"
+        },
+        {
+          "base": "UPGXGameInstanceSubsystem",
+          "header": "Plugins/PGXAudio/Source/PGXAudioRuntime/Public/PGXAudioSubsystem.h",
+          "name": "UPGXAudioSubsystem"
+        }
+      ],
+      "version_name": "1.1.0"
+    },
+    {
+      "automation_test_count": 8,
+      "automation_test_prefixes": [
+        "PGX.Docs"
+      ],
+      "blueprint_libraries": [],
+      "components": [],
+      "current_boundary": "Automatic provider discovery is not yet a documented guarantee",
+      "data_assets": [
+        {
+          "base": "UPGXConfigDataAsset",
+          "header": "Plugins/PGXDocs/Source/PGXDocs/Public/PGXDocsConfig.h",
+          "name": "UPGXDocsConfig"
+        }
+      ],
+      "description": "Live documentation viewer for PGX Framework. Renders Markdown with tables, code, images, search, live reload and crossrefs inside the Unreal Editor.",
+      "descriptor": "Plugins/PGXDocs/PGXDocs.uplugin",
+      "doc_path": "ai/plugins/PGXDocs.md",
+      "editor_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXDocs",
+          "type": "Editor"
+        },
+        {
+          "loading_phase": "Default",
+          "name": "PGXDocsEditor",
+          "type": "Editor"
+        }
+      ],
+      "friendly_name": "PGX Docs",
+      "gameplay_tag_prefixes": [],
+      "implemented_responsibility": "Documentation roots, registry, Markdown rendering, tree/search/link validation, watching and editor viewer",
+      "interfaces": [
+        {
+          "header": "Plugins/PGXDocs/Source/PGXDocs/Public/IPGXDocumentationProvider.h",
+          "name": "UPGXDocumentationProvider"
+        }
+      ],
+      "maturity_group": "editor-tooling",
+      "maturity_label": "Editor and verification tools",
+      "message_structs": [
+        {
+          "header": "Plugins/PGXDocs/Source/PGXDocs/Public/PGXDocTypes.h",
+          "name": "FDocSearchResult"
+        }
+      ],
+      "name": "PGXDocs",
+      "pgx_module_dependencies": [
+        "PGXCoreEditor",
+        "PGXCoreRuntime"
+      ],
+      "plugin_dependencies": [
+        "PGXCore"
+      ],
+      "public_header_count": 11,
+      "runtime_modules": [],
+      "settings": [
+        {
+          "base": "UDeveloperSettings",
+          "header": "Plugins/PGXDocs/Source/PGXDocs/Public/PGXDocsSettings.h",
+          "name": "UPGXDocsSettings"
+        }
+      ],
+      "subsystems": [],
+      "version_name": "1.1.0"
+    },
+    {
+      "automation_test_count": 17,
+      "automation_test_prefixes": [
+        "PGX.VersionControl"
+      ],
+      "blueprint_libraries": [],
+      "components": [],
+      "current_boundary": "Provider behavior depends on the active Unreal source-control integration",
+      "data_assets": [],
+      "description": "Git overlay with changelists, auto-tagging, commit templates, and pre-commit validation",
+      "descriptor": "Plugins/PGXVersionControl/PGXVersionControl.uplugin",
+      "doc_path": "ai/plugins/PGXVersionControl.md",
+      "editor_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXVersionControlEditor",
+          "type": "Editor"
+        }
+      ],
+      "friendly_name": "PGX Version Control",
+      "gameplay_tag_prefixes": [],
+      "implemented_responsibility": "Unreal Source Control overlay for changelists, tags/templates, validation and inspection",
+      "interfaces": [],
+      "maturity_group": "editor-tooling",
+      "maturity_label": "Editor and verification tools",
+      "message_structs": [
+        {
+          "header": "Plugins/PGXVersionControl/Source/PGXVersionControlEditor/Public/PGXVersionControlTypes.h",
+          "name": "FPGXVersionControlOperationResult"
+        }
+      ],
+      "name": "PGXVersionControl",
+      "pgx_module_dependencies": [
+        "PGXCoreEditor",
+        "PGXCoreRuntime"
+      ],
+      "plugin_dependencies": [
+        "PGXCore"
+      ],
+      "public_header_count": 6,
+      "runtime_modules": [],
+      "settings": [
+        {
+          "base": "UDeveloperSettings",
+          "header": "Plugins/PGXVersionControl/Source/PGXVersionControlEditor/Public/PGXVersionControlSettings.h",
+          "name": "UPGXVersionControlSettings"
+        }
+      ],
+      "subsystems": [
+        {
+          "base": "UEditorSubsystem",
+          "header": "Plugins/PGXVersionControl/Source/PGXVersionControlEditor/Public/PGXSourceControlSubsystem.h",
+          "name": "UPGXSourceControlSubsystem"
+        }
+      ],
+      "version_name": "1.0.0"
+    },
+    {
+      "automation_test_count": 10,
+      "automation_test_prefixes": [
+        "PGX.Tutorials"
+      ],
+      "blueprint_libraries": [],
+      "components": [],
+      "current_boundary": "No stable public extension headers claimed in this preview",
+      "data_assets": [],
+      "description": "Guided onboarding and tutorial overlays for PGX editor workflows.",
+      "descriptor": "Plugins/PGXTutorials/PGXTutorials.uplugin",
+      "doc_path": "ai/plugins/PGXTutorials.md",
+      "editor_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXTutorialsEditor",
+          "type": "Editor"
+        }
+      ],
+      "friendly_name": "PGX Tutorials",
+      "gameplay_tag_prefixes": [],
+      "implemented_responsibility": "Editor tutorial hub, overlays and guided actions",
+      "interfaces": [],
+      "maturity_group": "editor-tooling",
+      "maturity_label": "Editor and verification tools",
+      "message_structs": [],
+      "name": "PGXTutorials",
+      "pgx_module_dependencies": [
+        "PGXCoreEditor",
+        "PGXCoreRuntime"
+      ],
+      "plugin_dependencies": [
+        "EditorScriptingUtilities",
+        "PGXCore"
+      ],
+      "public_header_count": 0,
+      "runtime_modules": [],
+      "settings": [],
+      "subsystems": [],
+      "version_name": "0.1.0"
+    },
+    {
+      "automation_test_count": 14,
+      "automation_test_prefixes": [
+        "PGX.Scaffold"
+      ],
+      "blueprint_libraries": [],
+      "components": [],
+      "current_boundary": "Generated output still requires project review",
+      "data_assets": [],
+      "description": "Automated project scaffolding — templates, validation, transactional execution with rollback and audit trail.",
+      "descriptor": "Plugins/PGXScaffold/PGXScaffold.uplugin",
+      "doc_path": "ai/plugins/PGXScaffold.md",
+      "editor_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXScaffoldEditor",
+          "type": "Editor"
+        }
+      ],
+      "friendly_name": "PGX Scaffold",
+      "gameplay_tag_prefixes": [],
+      "implemented_responsibility": "Project analysis, templates, build plans, validation, transactional execution and rollback",
+      "interfaces": [],
+      "maturity_group": "editor-tooling",
+      "maturity_label": "Editor and verification tools",
+      "message_structs": [],
+      "name": "PGXScaffold",
+      "pgx_module_dependencies": [
+        "PGXCoreEditor",
+        "PGXCoreRuntime"
+      ],
+      "plugin_dependencies": [
+        "PGXCore"
+      ],
+      "public_header_count": 10,
+      "runtime_modules": [],
+      "settings": [],
+      "subsystems": [],
+      "version_name": "0.2.0"
+    },
+    {
+      "automation_test_count": 10,
+      "automation_test_prefixes": [
+        "PGX.EditorTools"
+      ],
+      "blueprint_libraries": [],
+      "components": [],
+      "current_boundary": "Editor-only aggregation layer",
+      "data_assets": [],
+      "description": "Editor productivity tools: asset auditing, level validation, blueprint analysis, and PGX dashboard.",
+      "descriptor": "Plugins/PGXEditorTools/PGXEditorTools.uplugin",
+      "doc_path": "ai/plugins/PGXEditorTools.md",
+      "editor_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXEditorToolsEditor",
+          "type": "Editor"
+        }
+      ],
+      "friendly_name": "PGX Editor Tools",
+      "gameplay_tag_prefixes": [
+        "PGX.EventHandler",
+        "PGX.GameFlow",
+        "PGX.Loading",
+        "PGX.Message",
+        "PGX.Save",
+        "PGX.Test"
+      ],
+      "implemented_responsibility": "Integrated editor hub and inspectors for selected systems and registries",
+      "interfaces": [],
+      "maturity_group": "editor-tooling",
+      "maturity_label": "Editor and verification tools",
+      "message_structs": [],
+      "name": "PGXEditorTools",
+      "pgx_module_dependencies": [
+        "PGXAudioRuntime",
+        "PGXCoreEditor",
+        "PGXCoreRuntime",
+        "PGXGameFlowRuntime",
+        "PGXLoadingRuntime",
+        "PGXMGOSRuntime",
+        "PGXPSORuntime",
+        "PGXSaveRuntime",
+        "PGXVersionControlEditor"
+      ],
+      "plugin_dependencies": [
+        "PGXAudio",
+        "PGXCore",
+        "PGXGameFlow",
+        "PGXLoading",
+        "PGXMGOS",
+        "PGXPSO",
+        "PGXSave",
+        "PGXVersionControl"
+      ],
+      "public_header_count": 28,
+      "runtime_modules": [],
+      "settings": [],
+      "subsystems": [],
+      "version_name": "0.4.0"
+    },
+    {
+      "automation_test_count": 38,
+      "automation_test_prefixes": [
+        "PGX.SimHarness"
+      ],
+      "blueprint_libraries": [],
+      "components": [],
+      "current_boundary": "A diagnostic tool, not proof that every system is complete",
+      "data_assets": [],
+      "description": "Editor verification harness for the implemented PGX constellation. Demonstrates available systems and reports partial, missing, or not-applicable coverage without treating optional capabilities as complete.",
+      "descriptor": "Plugins/PGXSimHarness/PGXSimHarness.uplugin",
+      "doc_path": "ai/plugins/PGXSimHarness.md",
+      "editor_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXSimHarnessEditor",
+          "type": "Editor"
+        }
+      ],
+      "friendly_name": "PGX Sim Harness",
+      "gameplay_tag_prefixes": [
+        "PGX.Harness"
+      ],
+      "implemented_responsibility": "Editor verification, demo population and partial/missing coverage reporting",
+      "interfaces": [],
+      "maturity_group": "editor-tooling",
+      "maturity_label": "Editor and verification tools",
+      "message_structs": [],
+      "name": "PGXSimHarness",
+      "pgx_module_dependencies": [
+        "PGXAIRuntime",
+        "PGXAbilityRuntime",
+        "PGXAudioRuntime",
+        "PGXCameraRuntime",
+        "PGXColonyRuntime",
+        "PGXCoreEditor",
+        "PGXCoreRuntime",
+        "PGXCraftingRuntime",
+        "PGXDocs",
+        "PGXEnvironmentRuntime",
+        "PGXGameFlowRuntime",
+        "PGXInputRuntime",
+        "PGXInteractionRuntime",
+        "PGXInventoryRuntime",
+        "PGXLoadingRuntime",
+        "PGXMGOSRuntime",
+        "PGXPSORuntime",
+        "PGXSaveRuntime",
+        "PGXSpawnRuntime",
+        "PGXTradeRuntime",
+        "PGXUIRuntime",
+        "PGXVehiclesRuntime"
+      ],
+      "plugin_dependencies": [
+        "PGXAI",
+        "PGXAbility",
+        "PGXAudio",
+        "PGXCamera",
+        "PGXColony",
+        "PGXCore",
+        "PGXCrafting",
+        "PGXDocs",
+        "PGXEnvironment",
+        "PGXGameFlow",
+        "PGXInput",
+        "PGXInteraction",
+        "PGXInventory",
+        "PGXLoading",
+        "PGXMGOS",
+        "PGXPSO",
+        "PGXSave",
+        "PGXSpawn",
+        "PGXTrade",
+        "PGXUI",
+        "PGXVehicles"
+      ],
+      "public_header_count": 15,
+      "runtime_modules": [],
+      "settings": [],
+      "subsystems": [],
+      "version_name": "0.1.0"
+    },
+    {
+      "automation_test_count": 11,
+      "automation_test_prefixes": [
+        "PGX.Camera"
+      ],
+      "blueprint_libraries": [],
+      "components": [
+        {
+          "base": "UCameraComponent",
+          "header": "Plugins/PGXCamera/Source/PGXCameraRuntime/Public/PGXCameraComponent.h",
+          "name": "UPGXCameraComponent"
+        }
+      ],
+      "current_boundary": "No blending, modifiers or collision resolution",
+      "data_assets": [
+        {
+          "base": "UPGXConfigDataAsset",
+          "header": "Plugins/PGXCamera/Source/PGXCameraRuntime/Public/PGXCameraConfig.h",
+          "name": "UPGXCameraConfig"
+        },
+        {
+          "base": "UPGXDataAsset",
+          "header": "Plugins/PGXCamera/Source/PGXCameraRuntime/Public/PGXCameraMode.h",
+          "name": "UPGXCameraMode"
+        }
+      ],
+      "description": "Camera mode and configuration state preview with selected-mode inspection. Transition, modifier, and collision execution are not included.",
+      "descriptor": "Plugins/PGXCamera/PGXCamera.uplugin",
+      "doc_path": "ai/plugins/PGXCamera.md",
+      "editor_modules": [
+        {
+          "loading_phase": "PostEngineInit",
+          "name": "PGXCameraEditor",
+          "type": "Editor"
+        }
+      ],
+      "friendly_name": "PGX Camera",
+      "gameplay_tag_prefixes": [],
+      "implemented_responsibility": "Camera mode and configuration state",
+      "interfaces": [],
+      "maturity_group": "structured-preview",
+      "maturity_label": "Structured previews",
+      "message_structs": [],
+      "name": "PGXCamera",
+      "pgx_module_dependencies": [
+        "PGXCoreEditor",
+        "PGXCoreRuntime"
+      ],
+      "plugin_dependencies": [
+        "PGXCore"
+      ],
+      "public_header_count": 7,
+      "runtime_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXCameraRuntime",
+          "type": "Runtime"
+        }
+      ],
+      "settings": [],
+      "subsystems": [
+        {
+          "base": "UPGXWorldSubsystem",
+          "header": "Plugins/PGXCamera/Source/PGXCameraRuntime/Public/PGXCameraSubsystem.h",
+          "name": "UPGXCameraSubsystem"
+        }
+      ],
+      "version_name": "0.0.1"
+    },
+    {
+      "automation_test_count": 20,
+      "automation_test_prefixes": [
+        "PGX.UI"
+      ],
+      "blueprint_libraries": [
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXUI/Source/PGXUIRuntime/Public/PGXUIBlueprintLibrary.h",
+          "name": "UPGXUIBlueprintLibrary"
+        },
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXUI/Source/PGXUIRuntime/Public/PGXUITestUtility.h",
+          "name": "UPGXUITestUtility"
+        }
+      ],
+      "components": [],
+      "current_boundary": "Does not automatically instantiate or present UMG widgets",
+      "data_assets": [
+        {
+          "base": "UPrimaryDataAsset",
+          "header": "Plugins/PGXUI/Source/PGXUIRuntime/Public/PGXNotificationProfile.h",
+          "name": "UPGXNotificationProfile"
+        },
+        {
+          "base": "UPrimaryDataAsset",
+          "header": "Plugins/PGXUI/Source/PGXUIRuntime/Public/PGXScreenDefinition.h",
+          "name": "UPGXScreenDefinition"
+        },
+        {
+          "base": "UPGXConfigDataAsset",
+          "header": "Plugins/PGXUI/Source/PGXUIRuntime/Public/PGXUIConfig.h",
+          "name": "UPGXUIConfig"
+        },
+        {
+          "base": "UPrimaryDataAsset",
+          "header": "Plugins/PGXUI/Source/PGXUIRuntime/Public/PGXWidgetPoolProfile.h",
+          "name": "UPGXWidgetPoolProfile"
+        }
+      ],
+      "description": "UI state services for screen stacks, notifications, and widget-pool bookkeeping. Automatic UMG spawning and viewport presentation are not included.",
+      "descriptor": "Plugins/PGXUI/PGXUI.uplugin",
+      "doc_path": "ai/plugins/PGXUI.md",
+      "editor_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXUIEditor",
+          "type": "Editor"
+        }
+      ],
+      "friendly_name": "PGX UI",
+      "gameplay_tag_prefixes": [
+        "PGX.UI"
+      ],
+      "implemented_responsibility": "Screen-stack, notification and widget-pool state services",
+      "interfaces": [],
+      "maturity_group": "structured-preview",
+      "maturity_label": "Structured previews",
+      "message_structs": [
+        {
+          "header": "Plugins/PGXUI/Source/PGXUIRuntime/Public/PGXUITypes.h",
+          "name": "FPGXUINotificationRequest"
+        },
+        {
+          "header": "Plugins/PGXUI/Source/PGXUIRuntime/Public/PGXUITypes.h",
+          "name": "FPGXUIResult"
+        }
+      ],
+      "name": "PGXUI",
+      "pgx_module_dependencies": [
+        "PGXCoreEditor",
+        "PGXCoreRuntime"
+      ],
+      "plugin_dependencies": [
+        "PGXCore"
+      ],
+      "public_header_count": 21,
+      "runtime_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXUIRuntime",
+          "type": "Runtime"
+        }
+      ],
+      "settings": [
+        {
+          "base": "UDeveloperSettings",
+          "header": "Plugins/PGXUI/Source/PGXUIRuntime/Public/PGXUISettings.h",
+          "name": "UPGXUISettings"
+        }
+      ],
+      "subsystems": [
+        {
+          "base": "UPGXGameInstanceSubsystem",
+          "header": "Plugins/PGXUI/Source/PGXUIRuntime/Public/PGXUISubsystem.h",
+          "name": "UPGXUISubsystem"
+        }
+      ],
+      "version_name": "0.0.1"
+    },
+    {
+      "automation_test_count": 22,
+      "automation_test_prefixes": [
+        "PGX.Input"
+      ],
+      "blueprint_libraries": [
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXInput/Source/PGXInputRuntime/Public/PGXInputBlueprintLibrary.h",
+          "name": "UPGXInputBlueprintLibrary"
+        }
+      ],
+      "components": [],
+      "current_boundary": "No rebinding or automatic device detection",
+      "data_assets": [
+        {
+          "base": "UPGXConfigDataAsset",
+          "header": "Plugins/PGXInput/Source/PGXInputRuntime/Public/PGXInputConfig.h",
+          "name": "UPGXInputConfig"
+        },
+        {
+          "base": "UPGXDataAsset",
+          "header": "Plugins/PGXInput/Source/PGXInputRuntime/Public/PGXInputContext.h",
+          "name": "UPGXInputContext"
+        }
+      ],
+      "description": "Enhanced Input context management with priority stacking, local-player mapping application, input buffering, and manual device override.",
+      "descriptor": "Plugins/PGXInput/PGXInput.uplugin",
+      "doc_path": "ai/plugins/PGXInput.md",
+      "editor_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXInputEditor",
+          "type": "Editor"
+        }
+      ],
+      "friendly_name": "PGX Input",
+      "gameplay_tag_prefixes": [
+        "PGX.Input"
+      ],
+      "implemented_responsibility": "Enhanced Input context application, priority/exclusivity, buffering and manual device override",
+      "interfaces": [],
+      "maturity_group": "functional-preview",
+      "maturity_label": "Functional previews",
+      "message_structs": [
+        {
+          "header": "Plugins/PGXInput/Source/PGXInputRuntime/Public/PGXInputTypes.h",
+          "name": "FPGXInputContextResult"
+        }
+      ],
+      "name": "PGXInput",
+      "pgx_module_dependencies": [
+        "PGXCoreEditor",
+        "PGXCoreRuntime"
+      ],
+      "plugin_dependencies": [
+        "EnhancedInput",
+        "PGXCore"
+      ],
+      "public_header_count": 12,
+      "runtime_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXInputRuntime",
+          "type": "Runtime"
+        }
+      ],
+      "settings": [
+        {
+          "base": "UDeveloperSettings",
+          "header": "Plugins/PGXInput/Source/PGXInputRuntime/Public/PGXInputSettings.h",
+          "name": "UPGXInputSettings"
+        }
+      ],
+      "subsystems": [
+        {
+          "base": "UPGXGameInstanceSubsystem",
+          "header": "Plugins/PGXInput/Source/PGXInputRuntime/Public/PGXInputDeviceManager.h",
+          "name": "UPGXInputDeviceManager"
+        },
+        {
+          "base": "UPGXGameInstanceSubsystem",
+          "header": "Plugins/PGXInput/Source/PGXInputRuntime/Public/PGXInputSubsystem.h",
+          "name": "UPGXInputSubsystem"
+        }
+      ],
+      "version_name": "0.0.1"
+    },
+    {
+      "automation_test_count": 15,
+      "automation_test_prefixes": [
+        "PGX.Interaction"
+      ],
+      "blueprint_libraries": [
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXInteraction/Source/PGXInteractionRuntime/Public/PGXInteractionBlueprintLibrary.h",
+          "name": "UPGXInteractionBlueprintLibrary"
+        }
+      ],
+      "components": [
+        {
+          "base": "UActorComponent",
+          "header": "Plugins/PGXInteraction/Source/PGXInteractionRuntime/Public/PGXInteractionComponent.h",
+          "name": "UPGXInteractionComponent"
+        }
+      ],
+      "current_boundary": "No automatic trace or overlap detector",
+      "data_assets": [],
+      "description": "Explicit interaction target registry with range/priority queries, prompt snapshots, conditions, and action lifecycle state.",
+      "descriptor": "Plugins/PGXInteraction/PGXInteraction.uplugin",
+      "doc_path": "ai/plugins/PGXInteraction.md",
+      "editor_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXInteractionEditor",
+          "type": "Editor"
+        }
+      ],
+      "friendly_name": "PGX Interaction",
+      "gameplay_tag_prefixes": [
+        "PGX.Interaction"
+      ],
+      "implemented_responsibility": "Explicit target registry, selection, prompt snapshots and action lifecycle",
+      "interfaces": [
+        {
+          "header": "Plugins/PGXInteraction/Source/PGXInteractionRuntime/Public/PGXInteractable.h",
+          "name": "UPGXInteractable"
+        }
+      ],
+      "maturity_group": "functional-preview",
+      "maturity_label": "Functional previews",
+      "message_structs": [
+        {
+          "header": "Plugins/PGXInteraction/Source/PGXInteractionRuntime/Public/PGXInteractionTypes.h",
+          "name": "FPGXInteractionActionRequest"
+        },
+        {
+          "header": "Plugins/PGXInteraction/Source/PGXInteractionRuntime/Public/PGXInteractionTypes.h",
+          "name": "FPGXInteractionChangeEvent"
+        },
+        {
+          "header": "Plugins/PGXInteraction/Source/PGXInteractionRuntime/Public/PGXInteractionTypes.h",
+          "name": "FPGXInteractionQueryResult"
+        },
+        {
+          "header": "Plugins/PGXInteraction/Source/PGXInteractionRuntime/Public/PGXInteractionTypes.h",
+          "name": "FPGXInteractionResult"
+        }
+      ],
+      "name": "PGXInteraction",
+      "pgx_module_dependencies": [
+        "PGXCoreEditor",
+        "PGXCoreRuntime"
+      ],
+      "plugin_dependencies": [
+        "PGXCore"
+      ],
+      "public_header_count": 10,
+      "runtime_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXInteractionRuntime",
+          "type": "Runtime"
+        }
+      ],
+      "settings": [],
+      "subsystems": [],
+      "version_name": "0.0.1"
+    },
+    {
+      "automation_test_count": 16,
+      "automation_test_prefixes": [
+        "PGX.Inventory"
+      ],
+      "blueprint_libraries": [
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXInventory/Source/PGXInventoryRuntime/Public/PGXInventoryBlueprintLibrary.h",
+          "name": "UPGXInventoryBlueprintLibrary"
+        }
+      ],
+      "components": [
+        {
+          "base": "UActorComponent",
+          "header": "Plugins/PGXInventory/Source/PGXInventoryRuntime/Public/PGXInventoryComponent.h",
+          "name": "UPGXInventoryComponent"
+        }
+      ],
+      "current_boundary": "No persistence, replication, equipment or global coordination",
+      "data_assets": [
+        {
+          "base": "UPGXDataAsset",
+          "header": "Plugins/PGXInventory/Source/PGXInventoryRuntime/Public/PGXItemDefinition.h",
+          "name": "UPGXItemDefinition"
+        }
+      ],
+      "description": "Component-based item containment with add, remove, stack, transfer, slot, and weight policies.",
+      "descriptor": "Plugins/PGXInventory/PGXInventory.uplugin",
+      "doc_path": "ai/plugins/PGXInventory.md",
+      "editor_modules": [
+        {
+          "loading_phase": "PostEngineInit",
+          "name": "PGXInventoryEditor",
+          "type": "Editor"
+        }
+      ],
+      "friendly_name": "PGX Inventory",
+      "gameplay_tag_prefixes": [
+        "PGX.Inventory"
+      ],
+      "implemented_responsibility": "Component-based add/remove/stack/transfer with slot and weight limits",
+      "interfaces": [],
+      "maturity_group": "functional-preview",
+      "maturity_label": "Functional previews",
+      "message_structs": [
+        {
+          "header": "Plugins/PGXInventory/Source/PGXInventoryRuntime/Public/PGXInventoryTypes.h",
+          "name": "FPGXInventoryChangeEvent"
+        },
+        {
+          "header": "Plugins/PGXInventory/Source/PGXInventoryRuntime/Public/PGXInventoryTypes.h",
+          "name": "FPGXInventoryResult"
+        }
+      ],
+      "name": "PGXInventory",
+      "pgx_module_dependencies": [
+        "PGXCoreEditor",
+        "PGXCoreRuntime"
+      ],
+      "plugin_dependencies": [
+        "PGXCore"
+      ],
+      "public_header_count": 10,
+      "runtime_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXInventoryRuntime",
+          "type": "Runtime"
+        }
+      ],
+      "settings": [],
+      "subsystems": [
+        {
+          "base": "UPGXGameInstanceSubsystem",
+          "header": "Plugins/PGXInventory/Source/PGXInventoryRuntime/Public/PGXInventorySubsystem.h",
+          "name": "UPGXInventorySubsystem"
+        }
+      ],
+      "version_name": "0.0.1"
+    },
+    {
+      "automation_test_count": 6,
+      "automation_test_prefixes": [
+        "PGX.Ability"
+      ],
+      "blueprint_libraries": [
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXAbility/Source/PGXAbilityRuntime/Public/PGXAbilityBlueprintLibrary.h",
+          "name": "UPGXAbilityBlueprintLibrary"
+        },
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXAbility/Source/PGXAbilityRuntime/Public/PGXAbilityTestUtility.h",
+          "name": "UPGXAbilityTestUtility"
+        }
+      ],
+      "components": [
+        {
+          "base": "UActorComponent",
+          "header": "Plugins/PGXAbility/Source/PGXAbilityRuntime/Public/PGXAbilityComponent.h",
+          "name": "UPGXAbilityComponent"
+        }
+      ],
+      "current_boundary": "Projects own ActorInfo and replication setup",
+      "data_assets": [
+        {
+          "base": "UPGXConfigDataAsset",
+          "header": "Plugins/PGXAbility/Source/PGXAbilityRuntime/Public/PGXAbilityConfig.h",
+          "name": "UPGXAbilityConfig"
+        }
+      ],
+      "description": "Experimental facade layer over Unreal's Gameplay Ability System for abilities, attributes, and effects. Projects retain ActorInfo and replication ownership.",
+      "descriptor": "Plugins/PGXAbility/PGXAbility.uplugin",
+      "doc_path": "ai/plugins/PGXAbility.md",
+      "editor_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXAbilityEditor",
+          "type": "Editor"
+        }
+      ],
+      "friendly_name": "PGX Ability",
+      "gameplay_tag_prefixes": [
+        "PGX.Ability"
+      ],
+      "implemented_responsibility": "Experimental Gameplay Ability System facades for abilities, attributes and effects",
+      "interfaces": [],
+      "maturity_group": "functional-preview",
+      "maturity_label": "Functional previews",
+      "message_structs": [
+        {
+          "header": "Plugins/PGXAbility/Source/PGXAbilityRuntime/Public/PGXAbilityTypes.h",
+          "name": "FPGXAbilityResult"
+        }
+      ],
+      "name": "PGXAbility",
+      "pgx_module_dependencies": [
+        "PGXCoreEditor",
+        "PGXCoreRuntime"
+      ],
+      "plugin_dependencies": [
+        "GameplayAbilities",
+        "PGXCore"
+      ],
+      "public_header_count": 15,
+      "runtime_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXAbilityRuntime",
+          "type": "Runtime"
+        }
+      ],
+      "settings": [
+        {
+          "base": "UDeveloperSettings",
+          "header": "Plugins/PGXAbility/Source/PGXAbilityRuntime/Public/PGXAbilitySettings.h",
+          "name": "UPGXAbilitySettings"
+        }
+      ],
+      "subsystems": [
+        {
+          "base": "UPGXGameInstanceSubsystem",
+          "header": "Plugins/PGXAbility/Source/PGXAbilityRuntime/Public/PGXAbilitySubsystem.h",
+          "name": "UPGXAbilitySubsystem"
+        }
+      ],
+      "version_name": "0.0.1"
+    },
+    {
+      "automation_test_count": 33,
+      "automation_test_prefixes": [
+        "PGX.Spawn"
+      ],
+      "blueprint_libraries": [
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXSpawn/Source/PGXSpawnRuntime/Public/UPGXSpawnBlueprintLibrary.h",
+          "name": "UPGXSpawnBlueprintLibrary"
+        }
+      ],
+      "components": [],
+      "current_boundary": "Volume registration, spawn-point selection and several conditions are incomplete",
+      "data_assets": [
+        {
+          "base": "UPGXConfigDataAsset",
+          "header": "Plugins/PGXSpawn/Source/PGXSpawnRuntime/Public/PGXSpawnConfig.h",
+          "name": "UPGXSpawnConfig"
+        },
+        {
+          "base": "UPGXDataAsset",
+          "header": "Plugins/PGXSpawn/Source/PGXSpawnRuntime/Public/PGXWaveDefinition.h",
+          "name": "UPGXWaveDefinition"
+        }
+      ],
+      "description": "Actor spawning and pool reuse with budget controls and wave bookkeeping.",
+      "descriptor": "Plugins/PGXSpawn/PGXSpawn.uplugin",
+      "doc_path": "ai/plugins/PGXSpawn.md",
+      "editor_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXSpawnEditor",
+          "type": "Editor"
+        }
+      ],
+      "friendly_name": "PGX Spawn",
+      "gameplay_tag_prefixes": [
+        "PGX.Spawn"
+      ],
+      "implemented_responsibility": "Actor spawning, pooling, request lifecycle, budgets and spawn-wave bookkeeping",
+      "interfaces": [],
+      "maturity_group": "functional-preview",
+      "maturity_label": "Functional previews",
+      "message_structs": [
+        {
+          "header": "Plugins/PGXSpawn/Source/PGXSpawnRuntime/Public/PGXSpawnTypes.h",
+          "name": "FPGXSpawnChangeEvent"
+        },
+        {
+          "header": "Plugins/PGXSpawn/Source/PGXSpawnRuntime/Public/PGXSpawnTypes.h",
+          "name": "FPGXSpawnGameplayTagPayload"
+        },
+        {
+          "header": "Plugins/PGXSpawn/Source/PGXSpawnRuntime/Public/PGXSpawnTypes.h",
+          "name": "FPGXSpawnLifecycleEvent"
+        },
+        {
+          "header": "Plugins/PGXSpawn/Source/PGXSpawnRuntime/Public/PGXSpawnTypes.h",
+          "name": "FPGXSpawnMaxConcurrentPayload"
+        },
+        {
+          "header": "Plugins/PGXSpawn/Source/PGXSpawnRuntime/Public/PGXSpawnTypes.h",
+          "name": "FPGXSpawnPlayerDistancePayload"
+        },
+        {
+          "header": "Plugins/PGXSpawn/Source/PGXSpawnRuntime/Public/PGXSpawnTypes.h",
+          "name": "FPGXSpawnRequest"
+        },
+        {
+          "header": "Plugins/PGXSpawn/Source/PGXSpawnRuntime/Public/PGXSpawnTypes.h",
+          "name": "FPGXSpawnRequestHandle"
+        },
+        {
+          "header": "Plugins/PGXSpawn/Source/PGXSpawnRuntime/Public/PGXSpawnTypes.h",
+          "name": "FPGXSpawnResult"
+        },
+        {
+          "header": "Plugins/PGXSpawn/Source/PGXSpawnRuntime/Public/PGXSpawnTypes.h",
+          "name": "FPGXSpawnTimeOfDayPayload"
+        }
+      ],
+      "name": "PGXSpawn",
+      "pgx_module_dependencies": [
+        "PGXCoreEditor",
+        "PGXCoreRuntime"
+      ],
+      "plugin_dependencies": [
+        "PGXCore"
+      ],
+      "public_header_count": 11,
+      "runtime_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXSpawnRuntime",
+          "type": "Runtime"
+        }
+      ],
+      "settings": [
+        {
+          "base": "UPGXSettings",
+          "header": "Plugins/PGXSpawn/Source/PGXSpawnRuntime/Public/PGXSpawnSettings.h",
+          "name": "UPGXSpawnSettings"
+        }
+      ],
+      "subsystems": [
+        {
+          "base": "UPGXWorldSubsystem",
+          "header": "Plugins/PGXSpawn/Source/PGXSpawnRuntime/Public/PGXSpawnSubsystem.h",
+          "name": "UPGXSpawnSubsystem"
+        }
+      ],
+      "version_name": "0.0.1"
+    },
+    {
+      "automation_test_count": 10,
+      "automation_test_prefixes": [
+        "PGX.AI"
+      ],
+      "blueprint_libraries": [
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXAI/Source/PGXAIRuntime/Public/PGXAIBlueprintLibrary.h",
+          "name": "UPGXAIBlueprintLibrary"
+        },
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXAI/Source/PGXAIRuntime/Public/PGXAITestUtility.h",
+          "name": "UPGXAITestUtility"
+        }
+      ],
+      "components": [
+        {
+          "base": "UAIPerceptionComponent",
+          "header": "Plugins/PGXAI/Source/PGXAIRuntime/Public/PGXPerceptionComponent.h",
+          "name": "UPGXPerceptionComponent"
+        }
+      ],
+      "current_boundary": "Perception, planning, state-machine and squad orchestration are not complete",
+      "data_assets": [
+        {
+          "base": "UPGXConfigDataAsset",
+          "header": "Plugins/PGXAI/Source/PGXAIRuntime/Public/PGXAIConfig.h",
+          "name": "UPGXAIConfig"
+        }
+      ],
+      "description": "Agent registry with Behavior Tree dispatch and runtime status tracking.",
+      "descriptor": "Plugins/PGXAI/PGXAI.uplugin",
+      "doc_path": "ai/plugins/PGXAI.md",
+      "editor_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXAIEditor",
+          "type": "Editor"
+        }
+      ],
+      "friendly_name": "PGX AI",
+      "gameplay_tag_prefixes": [
+        "PGX.AI"
+      ],
+      "implemented_responsibility": "Agent registry and Behavior Tree dispatch/status",
+      "interfaces": [],
+      "maturity_group": "structured-preview",
+      "maturity_label": "Structured previews",
+      "message_structs": [
+        {
+          "header": "Plugins/PGXAI/Source/PGXAIRuntime/Public/PGXAITypes.h",
+          "name": "FPGXAIPerceptionEvent"
+        },
+        {
+          "header": "Plugins/PGXAI/Source/PGXAIRuntime/Public/PGXAITypes.h",
+          "name": "FPGXAIResult"
+        }
+      ],
+      "name": "PGXAI",
+      "pgx_module_dependencies": [
+        "PGXCoreEditor",
+        "PGXCoreRuntime"
+      ],
+      "plugin_dependencies": [
+        "PGXCore"
+      ],
+      "public_header_count": 16,
+      "runtime_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXAIRuntime",
+          "type": "Runtime"
+        }
+      ],
+      "settings": [
+        {
+          "base": "UDeveloperSettings",
+          "header": "Plugins/PGXAI/Source/PGXAIRuntime/Public/PGXAISettings.h",
+          "name": "UPGXAISettings"
+        }
+      ],
+      "subsystems": [
+        {
+          "base": "UPGXWorldSubsystem",
+          "header": "Plugins/PGXAI/Source/PGXAIRuntime/Public/PGXAISubsystem.h",
+          "name": "UPGXAISubsystem"
+        }
+      ],
+      "version_name": "0.0.1"
+    },
+    {
+      "automation_test_count": 7,
+      "automation_test_prefixes": [
+        "PGX.Colony"
+      ],
+      "blueprint_libraries": [
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXColony/Source/PGXColonyRuntime/Public/PGXColonyTestUtility.h",
+          "name": "UPGXColonyTestUtility"
+        }
+      ],
+      "components": [],
+      "current_boundary": "No settlement simulation, policy, needs or jobs",
+      "data_assets": [
+        {
+          "base": "UPGXConfigDataAsset",
+          "header": "Plugins/PGXColony/Source/PGXColonyRuntime/Public/PGXColonyConfig.h",
+          "name": "UPGXColonyConfig"
+        }
+      ],
+      "description": "Survivor registry, stable handles, configuration, and gameplay-tag foundations.",
+      "descriptor": "Plugins/PGXColony/PGXColony.uplugin",
+      "doc_path": "ai/plugins/PGXColony.md",
+      "editor_modules": [],
+      "friendly_name": "PGX Colony",
+      "gameplay_tag_prefixes": [
+        "PGX.Colony"
+      ],
+      "implemented_responsibility": "Survivor registry, handles, configuration and tags",
+      "interfaces": [],
+      "maturity_group": "structured-preview",
+      "maturity_label": "Structured previews",
+      "message_structs": [
+        {
+          "header": "Plugins/PGXColony/Source/PGXColonyRuntime/Public/PGXColonyTypes.h",
+          "name": "FPGXColonyResult"
+        }
+      ],
+      "name": "PGXColony",
+      "pgx_module_dependencies": [
+        "PGXCoreRuntime"
+      ],
+      "plugin_dependencies": [
+        "PGXCore"
+      ],
+      "public_header_count": 7,
+      "runtime_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXColonyRuntime",
+          "type": "Runtime"
+        }
+      ],
+      "settings": [
+        {
+          "base": "UDeveloperSettings",
+          "header": "Plugins/PGXColony/Source/PGXColonyRuntime/Public/PGXColonySettings.h",
+          "name": "UPGXColonySettings"
+        }
+      ],
+      "subsystems": [
+        {
+          "base": "UPGXGameInstanceSubsystem",
+          "header": "Plugins/PGXColony/Source/PGXColonyRuntime/Public/PGXColonySubsystem.h",
+          "name": "UPGXColonySubsystem"
+        }
+      ],
+      "version_name": "0.0.1"
+    },
+    {
+      "automation_test_count": 14,
+      "automation_test_prefixes": [
+        "PGX.Crafting"
+      ],
+      "blueprint_libraries": [
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXCrafting/Source/PGXCraftingRuntime/Public/PGXCraftingBlueprintLibrary.h",
+          "name": "UPGXCraftingBlueprintLibrary"
+        }
+      ],
+      "components": [],
+      "current_boundary": "Does not mutate inventory or produce gameplay outputs",
+      "data_assets": [
+        {
+          "base": "UPGXDataAsset",
+          "header": "Plugins/PGXCrafting/Source/PGXCraftingRuntime/Public/PGXCraftingTypes.h",
+          "name": "UPGXRecipeDefinition"
+        }
+      ],
+      "description": "Recipe registration, validation, simulation, and in-memory craft job lifecycle.",
+      "descriptor": "Plugins/PGXCrafting/PGXCrafting.uplugin",
+      "doc_path": "ai/plugins/PGXCrafting.md",
+      "editor_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXCraftingEditor",
+          "type": "Editor"
+        }
+      ],
+      "friendly_name": "PGX Crafting",
+      "gameplay_tag_prefixes": [
+        "PGX.Crafting"
+      ],
+      "implemented_responsibility": "Recipe registry, validation, simulation and job lifecycle",
+      "interfaces": [],
+      "maturity_group": "functional-preview",
+      "maturity_label": "Functional previews",
+      "message_structs": [
+        {
+          "header": "Plugins/PGXCrafting/Source/PGXCraftingRuntime/Public/PGXCraftingTypes.h",
+          "name": "FPGXCraftRequest"
+        },
+        {
+          "header": "Plugins/PGXCrafting/Source/PGXCraftingRuntime/Public/PGXCraftingTypes.h",
+          "name": "FPGXCraftingChangeEvent"
+        },
+        {
+          "header": "Plugins/PGXCrafting/Source/PGXCraftingRuntime/Public/PGXCraftingTypes.h",
+          "name": "FPGXCraftingResult"
+        }
+      ],
+      "name": "PGXCrafting",
+      "pgx_module_dependencies": [
+        "PGXCoreEditor",
+        "PGXCoreRuntime"
+      ],
+      "plugin_dependencies": [
+        "PGXCore"
+      ],
+      "public_header_count": 7,
+      "runtime_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXCraftingRuntime",
+          "type": "Runtime"
+        }
+      ],
+      "settings": [],
+      "subsystems": [
+        {
+          "base": "UPGXGameInstanceSubsystem",
+          "header": "Plugins/PGXCrafting/Source/PGXCraftingRuntime/Public/PGXCraftingSubsystem.h",
+          "name": "UPGXCraftingSubsystem"
+        }
+      ],
+      "version_name": "0.0.1"
+    },
+    {
+      "automation_test_count": 22,
+      "automation_test_prefixes": [
+        "PGX.Environment"
+      ],
+      "blueprint_libraries": [
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXEnvironment/Source/PGXEnvironmentRuntime/Public/PGXEnvironmentBlueprintLibrary.h",
+          "name": "UPGXEnvironmentBlueprintLibrary"
+        },
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXEnvironment/Source/PGXEnvironmentRuntime/Public/PGXEnvironmentTestUtility.h",
+          "name": "UPGXEnvironmentTestUtility"
+        }
+      ],
+      "components": [],
+      "current_boundary": "Limited editor and Blueprint facade coverage",
+      "data_assets": [
+        {
+          "base": "UPGXConfigDataAsset",
+          "header": "Plugins/PGXEnvironment/Source/PGXEnvironmentRuntime/Public/PGXEnvironmentConfig.h",
+          "name": "UPGXEnvironmentConfig"
+        },
+        {
+          "base": "UPGXObjectDataAsset",
+          "header": "Plugins/PGXEnvironment/Source/PGXEnvironmentRuntime/Public/PGXEnvironmentTickProfile.h",
+          "name": "UPGXEnvironmentTickProfile"
+        },
+        {
+          "base": "UPGXObjectDataAsset",
+          "header": "Plugins/PGXEnvironment/Source/PGXEnvironmentRuntime/Public/PGXEnvironmentVariable.h",
+          "name": "UPGXEnvironmentVariable"
+        },
+        {
+          "base": "UPGXObjectDataAsset",
+          "header": "Plugins/PGXEnvironment/Source/PGXEnvironmentRuntime/Public/PGXEnvironmentZoneDefinition.h",
+          "name": "UPGXEnvironmentZoneDefinition"
+        }
+      ],
+      "description": "World-scoped zone registration with authored variable seeds, threshold evaluation, and runtime modifiers.",
+      "descriptor": "Plugins/PGXEnvironment/PGXEnvironment.uplugin",
+      "doc_path": "ai/plugins/PGXEnvironment.md",
+      "editor_modules": [],
+      "friendly_name": "PGX Environment",
+      "gameplay_tag_prefixes": [
+        "PGX.Environment"
+      ],
+      "implemented_responsibility": "Zones, authored seeds, thresholds, severity and modifiers",
+      "interfaces": [],
+      "maturity_group": "structured-preview",
+      "maturity_label": "Structured previews",
+      "message_structs": [
+        {
+          "header": "Plugins/PGXEnvironment/Source/PGXEnvironmentRuntime/Public/PGXEnvironmentTypes.h",
+          "name": "FPGXEnvironmentResult"
+        }
+      ],
+      "name": "PGXEnvironment",
+      "pgx_module_dependencies": [
+        "PGXCoreRuntime"
+      ],
+      "plugin_dependencies": [
+        "PGXCore"
+      ],
+      "public_header_count": 11,
+      "runtime_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXEnvironmentRuntime",
+          "type": "Runtime"
+        }
+      ],
+      "settings": [
+        {
+          "base": "UPGXSettings",
+          "header": "Plugins/PGXEnvironment/Source/PGXEnvironmentRuntime/Public/PGXEnvironmentSettings.h",
+          "name": "UPGXEnvironmentSettings"
+        }
+      ],
+      "subsystems": [
+        {
+          "base": "UPGXWorldSubsystem",
+          "header": "Plugins/PGXEnvironment/Source/PGXEnvironmentRuntime/Public/PGXEnvironmentSubsystem.h",
+          "name": "UPGXEnvironmentSubsystem"
+        }
+      ],
+      "version_name": "0.0.1"
+    },
+    {
+      "automation_test_count": 13,
+      "automation_test_prefixes": [
+        "PGX.Trade"
+      ],
+      "blueprint_libraries": [
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXTrade/Source/PGXTradeRuntime/Public/PGXTradeBlueprintLibrary.h",
+          "name": "UPGXTradeBlueprintLibrary"
+        },
+        {
+          "base": "UBlueprintFunctionLibrary",
+          "header": "Plugins/PGXTrade/Source/PGXTradeRuntime/Public/PGXTradeTestUtility.h",
+          "name": "UPGXTradeTestUtility"
+        }
+      ],
+      "components": [],
+      "current_boundary": "Does not transfer external items or currency",
+      "data_assets": [
+        {
+          "base": "UPGXConfigDataAsset",
+          "header": "Plugins/PGXTrade/Source/PGXTradeRuntime/Public/PGXTradeConfig.h",
+          "name": "UPGXTradeConfig"
+        }
+      ],
+      "description": "In-memory trade records for offers, reputation, information, promises, and transaction history.",
+      "descriptor": "Plugins/PGXTrade/PGXTrade.uplugin",
+      "doc_path": "ai/plugins/PGXTrade.md",
+      "editor_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXTradeEditor",
+          "type": "Editor"
+        }
+      ],
+      "friendly_name": "PGX Trade",
+      "gameplay_tag_prefixes": [
+        "PGX.Trade"
+      ],
+      "implemented_responsibility": "Offers, reputation, information, promises and transaction records",
+      "interfaces": [],
+      "maturity_group": "functional-preview",
+      "maturity_label": "Functional previews",
+      "message_structs": [
+        {
+          "header": "Plugins/PGXTrade/Source/PGXTradeRuntime/Public/PGXTradeTypes.h",
+          "name": "FPGXTradeEventMessage"
+        },
+        {
+          "header": "Plugins/PGXTrade/Source/PGXTradeRuntime/Public/PGXTradeTypes.h",
+          "name": "FPGXTradeOfferRequest"
+        },
+        {
+          "header": "Plugins/PGXTrade/Source/PGXTradeRuntime/Public/PGXTradeTypes.h",
+          "name": "FPGXTradeResult"
+        }
+      ],
+      "name": "PGXTrade",
+      "pgx_module_dependencies": [
+        "PGXCoreEditor",
+        "PGXCoreRuntime"
+      ],
+      "plugin_dependencies": [
+        "PGXCore"
+      ],
+      "public_header_count": 10,
+      "runtime_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXTradeRuntime",
+          "type": "Runtime"
+        }
+      ],
+      "settings": [
+        {
+          "base": "UDeveloperSettings",
+          "header": "Plugins/PGXTrade/Source/PGXTradeRuntime/Public/PGXTradeSettings.h",
+          "name": "UPGXTradeSettings"
+        }
+      ],
+      "subsystems": [
+        {
+          "base": "UPGXGameInstanceSubsystem",
+          "header": "Plugins/PGXTrade/Source/PGXTradeRuntime/Public/PGXTradeSubsystem.h",
+          "name": "UPGXTradeSubsystem"
+        }
+      ],
+      "version_name": "0.0.1"
+    },
+    {
+      "automation_test_count": 11,
+      "automation_test_prefixes": [
+        "PGX.Vehicles"
+      ],
+      "blueprint_libraries": [],
+      "components": [],
+      "current_boundary": "No vehicle physics, driving or world binding",
+      "data_assets": [
+        {
+          "base": "UDataAsset",
+          "header": "Plugins/PGXVehicles/Source/PGXVehiclesRuntime/Public/PGXVehiclesTypes.h",
+          "name": "UPGXVehicleDefinitionAsset"
+        }
+      ],
+      "description": "Vehicle metadata registry and state operations. Does not provide driving controls or vehicle physics.",
+      "descriptor": "Plugins/PGXVehicles/PGXVehicles.uplugin",
+      "doc_path": "ai/plugins/PGXVehicles.md",
+      "editor_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXVehiclesEditor",
+          "type": "Editor"
+        }
+      ],
+      "friendly_name": "PGX Vehicles",
+      "gameplay_tag_prefixes": [
+        "PGX.Vehicles"
+      ],
+      "implemented_responsibility": "Vehicle registry and claim, park, refuel and repair state operations",
+      "interfaces": [],
+      "maturity_group": "structured-preview",
+      "maturity_label": "Structured previews",
+      "message_structs": [
+        {
+          "header": "Plugins/PGXVehicles/Source/PGXVehiclesRuntime/Public/PGXVehiclesTypes.h",
+          "name": "FPGXVehicleOperationRequest"
+        },
+        {
+          "header": "Plugins/PGXVehicles/Source/PGXVehiclesRuntime/Public/PGXVehiclesTypes.h",
+          "name": "FPGXVehicleResult"
+        }
+      ],
+      "name": "PGXVehicles",
+      "pgx_module_dependencies": [
+        "PGXCoreEditor",
+        "PGXCoreRuntime"
+      ],
+      "plugin_dependencies": [
+        "PGXCore"
+      ],
+      "public_header_count": 6,
+      "runtime_modules": [
+        {
+          "loading_phase": "Default",
+          "name": "PGXVehiclesRuntime",
+          "type": "Runtime"
+        }
+      ],
+      "settings": [],
+      "subsystems": [
+        {
+          "base": "UPGXGameInstanceSubsystem",
+          "header": "Plugins/PGXVehicles/Source/PGXVehiclesRuntime/Public/PGXVehiclesSubsystem.h",
+          "name": "UPGXVehiclesSubsystem"
+        }
+      ],
+      "version_name": "0.0.1"
+    }
+  ],
+  "release_id": "PGX Framework v0.2.0 Development Preview",
+  "schema_version": 1,
+  "skills": [
+    {
+      "description": "Select the minimal set of PGX plugins for a gameplay or tooling requirement, verify maturity limits, and wire .uproject and .Build.cs dependencies cleanly.",
+      "name": "pgx-choose-and-wire",
+      "path": "skills/pgx-choose-and-wire/SKILL.md"
+    },
+    {
+      "description": "Design and implement a gameplay feature on top of PGX subsystems using typed Gameplay Tag messages, Data Assets, Class Override Pattern, and isolated tests.",
+      "name": "pgx-feature-end-to-end",
+      "path": "skills/pgx-feature-end-to-end/SKILL.md"
+    },
+    {
+      "description": "Scaffold and structure a new PGX-compatible Unreal Engine plugin with clean Runtime/Editor module separation, inward Core dependencies, observability, and automation tests.",
+      "name": "pgx-new-plugin",
+      "path": "skills/pgx-new-plugin/SKILL.md"
+    },
+    {
+      "description": "Author and execute safe, isolated Unreal Engine C++ automation tests for PGX plugins without leaking standalone worlds or touching player save slots.",
+      "name": "pgx-automation-tests",
+      "path": "skills/pgx-automation-tests/SKILL.md"
+    },
+    {
+      "description": "Audit a PGX plugin change or project integration for dependency leaks, lifecycle/GC bugs, Shipping guards, save isolation, preview overclaims, and test hygiene.",
+      "name": "pgx-review-integration",
+      "path": "skills/pgx-review-integration/SKILL.md"
+    },
+    {
+      "description": "Evaluate, compile, and verify a PGX snapshot on a new Unreal Engine 5.x version using disciplined target rules, asset provenance checks, and honest evidence boundaries.",
+      "name": "pgx-ue-migration",
+      "path": "skills/pgx-ue-migration/SKILL.md"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+flowchart LR
+  accTitle: Architecture of PGXVehicles
+  accDescr: PGXVehicles: 2 declared modules and 1 enabled plugin dependency in its descriptor. This is not an execution order.
+  P["PGXVehicles"]
+  M0["PGXVehiclesRuntime"]
+  P -->|Runtime| M0
+  M1["PGXVehiclesEditor"]
+  P -->|Editor| M1
+  D0["PGXCore"]
+  P -. requires .-> D0
