@@ -4,7 +4,7 @@ This root index tracks the version catalog. Detailed notes remain inside each ve
 
 ## Unreleased / En desarrollo
 
-**Development update · Avance de desarrollo · 2026-12-08.** These changes are under validation, not a new download. Estos cambios están en validación y **no** forman parte del ZIP publicado de `v0.1.1`.
+**Development update · Avance de desarrollo · 2026-12-08.** The candidate has completed Windows validation; it is not a new download. La candidata está verificada en Windows; estos cambios **no** forman parte del ZIP publicado de `v0.1.1`.
 
 ### Avances de desarrollo
 
@@ -13,7 +13,7 @@ This root index tracks the version catalog. Detailed notes remain inside each ve
 - **Sistemas reutilizables.** Se ha afinado la resolución de subsistemas configurados, la coordinación de carga y estados, los intercambios de inventario y la selección de objetivos en coordenadas grandes. Crafting incorpora una biblioteca para Blueprints.
 - **Distribución.** Se comprueba la procedencia del mapa y sus seis recursos. La exportación conserva sus binarios e incluye en el `NOTICE` público la nota sobre la modificación local de MD4C.
 
-**Evidencia a esta fecha:** pasaron las comprobaciones focalizadas en UE 5.6.1 (Windows), incluida la lectura del contador en un segundo proceso del Editor. También pasaron 69 pruebas de scripts y la comprobación de la exportación. No se anuncia compatibilidad adicional ni una nueva versión antes de cerrar las pruebas Win64 sobre la misma candidata.
+**Verificación de esta candidata (Win64):** los 26 plugins públicos compilaron en Editor y Shipping en UE **5.6.1, 5.7.4 y 5.8.4**. Pasaron 421/421 pruebas públicas en cada motor, con avisos y sin fallos ni omisiones. Un segundo proceso del Editor leyó el contador antes de incrementarlo; la partida de control se mantuvo intacta. Las tres demos Shipping se empaquetaron y arrancaron sin ventana; no se comprobaron imagen ni controles interactivos en los paquetes. También pasaron las 69 pruebas de scripts y se verificó la exportación pública.
 
 ### Development updates
 
@@ -22,7 +22,7 @@ This root index tracks the version catalog. Detailed notes remain inside each ve
 - **Reusable systems.** Changes cover configured subsystem resolution, coordination between loading and game flow, inventory exchanges, and target selection at large world coordinates. Crafting gains a Blueprint library.
 - **Distribution.** The sample map and its six configuration assets have provenance checks. The export preserves the binary assets and includes the note about the local MD4C change in the public `NOTICE`.
 
-**Evidence as of this update:** focused tests passed on UE 5.6.1 (Windows), including reading the counter in a second editor process. The 69 script tests and the public export check also passed. No additional engine support or new release is announced ahead of Win64 verification of the same candidate.
+**Verification of this candidate (Win64):** the 26 public plugins built for Editor and Shipping on UE **5.6.1, 5.7.4 and 5.8.4**. All 421 public automation tests passed on each engine, with warnings but no failures or skipped tests. A second editor process read the saved counter before incrementing it; the control save was unchanged. All three Shipping demos were packaged and started headlessly. Visual rendering and player controls in the packages were not tested. All 69 script tests and the public export check also passed.
 
 ## Published
 
