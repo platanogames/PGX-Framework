@@ -1,0 +1,10 @@
+flowchart LR
+  accTitle: Arquitectura de PGXCamera
+  accDescr: PGXCamera: 2 módulos declarados y 1 dependencia de plugin habilitada en su descriptor. No es un orden de ejecución.
+  P["PGXCamera"]
+  M0["PGXCameraRuntime"]
+  P -->|Runtime| M0
+  M1["PGXCameraEditor"]
+  P -->|Editor| M1
+  D0["PGXCore"]
+  P -. depende de .-> D0

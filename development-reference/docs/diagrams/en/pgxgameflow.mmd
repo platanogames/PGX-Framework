@@ -1,0 +1,10 @@
+flowchart LR
+  accTitle: Architecture of PGXGameFlow
+  accDescr: PGXGameFlow: 2 declared modules and 1 enabled plugin dependency in its descriptor. This is not an execution order.
+  P["PGXGameFlow"]
+  M0["PGXGameFlowRuntime"]
+  P -->|Runtime| M0
+  M1["PGXGameFlowEditor"]
+  P -->|Editor| M1
+  D0["PGXCore"]
+  P -. requires .-> D0

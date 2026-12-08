@@ -9,3 +9,6 @@
 *.ico binary
 *.uasset binary
 *.umap binary
+
+# Public development documentation, separate from immutable version snapshots.
+/development-reference/** text eol=lf

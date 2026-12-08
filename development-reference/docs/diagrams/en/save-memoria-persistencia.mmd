@@ -1,0 +1,19 @@
+sequenceDiagram
+  accTitle: PGX Save: changing a value is not saving a game
+  accDescr: The demo updates a value in memory. An explicit context and slot operation asks PGXSave to persist it through a provider. On reopening, the counter is read only after loading a usable save and domain.
+  participant J as Demo
+  participant D as In-memory domain
+  participant S as PGXSave
+  participant P as Provider
+  J->>D: WriteInt · provisional value
+  J->>S: SaveContext · context and slot
+  S->>P: SaveBytes
+  S-->>J: Save result
+  Note over J,P: On reopening with an existing slot
+  J->>S: LoadContext
+  S->>P: LoadBytes
+  alt Save and domain loaded
+    J->>D: ReadInt · recover counter
+  else Cannot recover the data
+    Note over J,S: The demo stops without overwriting the save
+  end

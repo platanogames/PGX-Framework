@@ -1,0 +1,19 @@
+sequenceDiagram
+  accTitle: PGX Save: escribir un valor no es guardar la partida
+  accDescr: La demo cambia un dato del dominio en memoria. Una operación explícita de contexto y slot pide a PGXSave que lo guarde mediante su proveedor. Tras reabrir, solo se lee el contador si se cargó la partida y hay un dominio válido.
+  participant J as Demo
+  participant D as Dominio en memoria
+  participant S as PGXSave
+  participant P as Proveedor
+  J->>D: WriteInt · valor provisional
+  J->>S: SaveContext · contexto y slot
+  S->>P: SaveBytes
+  S-->>J: Resultado del guardado
+  Note over J,P: Al reabrir con un slot existente
+  J->>S: LoadContext
+  S->>P: LoadBytes
+  alt Carga y dominio válidos
+    J->>D: ReadInt · recuperar contador
+  else No se puede recuperar
+    Note over J,S: La demo sale sin sobrescribir la partida
+  end

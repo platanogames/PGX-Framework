@@ -1,0 +1,8 @@
+flowchart LR
+  accTitle: Architecture of PGXColony
+  accDescr: PGXColony: 1 declared module and 1 enabled plugin dependency in its descriptor. This is not an execution order.
+  P["PGXColony"]
+  M0["PGXColonyRuntime"]
+  P -->|Runtime| M0
+  D0["PGXCore"]
+  P -. requires .-> D0

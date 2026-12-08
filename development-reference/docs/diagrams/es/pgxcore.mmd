@@ -1,0 +1,16 @@
+flowchart LR
+  accTitle: Arquitectura de PGXCore
+  accDescr: PGXCore: 5 módulos declarados y 1 dependencia de plugin habilitada en su descriptor. No es un orden de ejecución.
+  P["PGXCore"]
+  M0["PGXCoreRuntime"]
+  P -->|Runtime| M0
+  M1["PGXCoreEditor"]
+  P -->|Editor| M1
+  M2["PGXCoreNodes"]
+  P -->|UncookedOnly| M2
+  M3["PGXCoreDeveloper"]
+  P -->|DeveloperTool| M3
+  M4["PGXRegistryEditor"]
+  P -->|Editor| M4
+  D0["SlateIM"]
+  P -. depende de .-> D0
