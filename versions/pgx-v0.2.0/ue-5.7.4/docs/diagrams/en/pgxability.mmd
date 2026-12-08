@@ -1,0 +1,12 @@
+flowchart LR
+  accTitle: Architecture of PGXAbility
+  accDescr: PGXAbility: 2 declared modules and 2 enabled plugin dependencies in its descriptor. This is not an execution order.
+  P["PGXAbility"]
+  M0["PGXAbilityRuntime"]
+  P -->|Runtime| M0
+  M1["PGXAbilityEditor"]
+  P -->|Editor| M1
+  D0["PGXCore"]
+  P -. requires .-> D0
+  D1["GameplayAbilities"]
+  P -. requires .-> D1

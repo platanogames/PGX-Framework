@@ -1,0 +1,10 @@
+flowchart LR
+  accTitle: Architecture of PGXMGOS
+  accDescr: PGXMGOS: 2 declared modules and 1 enabled plugin dependency in its descriptor. This is not an execution order.
+  P["PGXMGOS"]
+  M0["PGXMGOSRuntime"]
+  P -->|Runtime| M0
+  M1["PGXMGOSEditor"]
+  P -->|Editor| M1
+  D0["PGXCore"]
+  P -. requires .-> D0

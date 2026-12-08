@@ -1,0 +1,10 @@
+flowchart LR
+  accTitle: Architecture of PGXLoading
+  accDescr: PGXLoading: 2 declared modules and 1 enabled plugin dependency in its descriptor. This is not an execution order.
+  P["PGXLoading"]
+  M0["PGXLoadingRuntime"]
+  P -->|Runtime| M0
+  M1["PGXLoadingEditor"]
+  P -->|Editor| M1
+  D0["PGXCore"]
+  P -. requires .-> D0

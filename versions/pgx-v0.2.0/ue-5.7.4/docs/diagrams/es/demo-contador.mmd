@@ -1,0 +1,11 @@
+flowchart TD
+  accTitle: Demo: ¿cuándo cuenta una interacción?
+  accDescr: La demo elige el próximo número; GameFlow valida el estado y Save persiste los datos. Solo se confirma el contador si guardar devuelve éxito. Ante un error se restaura el valor previo y, cuando procede, se solicita volver al estado anterior.
+  A["La demo recibe la interacción"] --> B["Calcula el próximo contador"]
+  B --> C{"¿GameFlow acepta el cambio de estado?"}
+  C -->|No| F["Termina sin escribir el nuevo valor"]
+  C -->|Sí| D["Escribe el valor provisional en el dominio"]
+  D --> E{"¿SaveContext devuelve éxito?"}
+  E -->|Sí| G["Confirma el nuevo contador"]
+  E -->|No| H["Restaura el valor anterior en memoria"]
+  H --> I["Si procede, solicita volver al estado anterior"]
