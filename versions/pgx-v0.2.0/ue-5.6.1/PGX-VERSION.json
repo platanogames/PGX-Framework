@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "framework": "PGX Framework",
+  "framework_version": "0.2.0",
+  "tag": "v0.2.0",
+  "stage": "Development Preview",
+  "source_package": true,
+  "platform_evidence": "Windows Win64",
+  "validated_engine_patches": [
+    "5.6.1",
+    "5.7.4",
+    "5.8.4"
+  ],
+  "public_plugins": 26,
+  "unreal_modules": 48,
+  "artifact_policy": "Match the exact engine patch for compiled downloads. Source packages and runnable demos are distinct artifacts. A local package or a passing build is not proof of publication."
+}
