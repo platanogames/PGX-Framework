@@ -9,22 +9,22 @@
       {
         "canonical_path": "versions/pgx-v0.2.0/ue-5.6.1",
         "precision": "patch",
-        "release_json_sha256": "566a7e255304611e0cee5da8b8c5c65a9f82a356ffb126f856e75bfa901b0b14",
-        "sha256sums_sha256": "eff92d060884e78172415bd125b66ae5b9e532d75196849a98724b9ad9371c29",
+        "release_json_sha256": "d44b0ea852b2469237e48e314e35e7d0c72c9f73def8fbf37fe590b300edd450",
+        "sha256sums_sha256": "00253cd49dea28b5d66d15b0039c6a423450f29045373aecea33e726f9e5f587",
         "version": "5.6.1"
       },
       {
         "canonical_path": "versions/pgx-v0.2.0/ue-5.7.4",
         "precision": "patch",
-        "release_json_sha256": "06b3e7a9fb68618f32a8df39667eaff5b48e7cfbc106ee92d549f37b02769cfd",
-        "sha256sums_sha256": "d3d4eb5c4efbdca48d06f791dd1f172daa96321aa4ac942bab41202a6df645f9",
+        "release_json_sha256": "451fc71e9971ff6ddbba3b9dc20c95a5fec78d14c50b6439aa05420d7e89234f",
+        "sha256sums_sha256": "0c7f0a864b89ed318b9f7fb4279c4d7417970c749a3d97a80062a2772246e9f9",
         "version": "5.7.4"
       },
       {
         "canonical_path": "versions/pgx-v0.2.0/ue-5.8.4",
         "precision": "patch",
-        "release_json_sha256": "41c220fbd887f8a7a53a5e35614edb853809cffefd25728073a5e595b1b75c1f",
-        "sha256sums_sha256": "b720e650b532ef113a5ec8e28b5228ad72e9a2e8945bf170ca7756bfd2bd7a22",
+        "release_json_sha256": "bc97fe478ee95e244010ae3712f776aec7edbe397d474896237a7eaa5d5a4338",
+        "sha256sums_sha256": "389ddd09a5d94448b890b9086c81be7afcd634b5cd3b7c93d35e72019b560ceb",
         "version": "5.8.4"
       }
     ],

@@ -6,6 +6,13 @@
     "version": "5.8.4"
   },
   "framework_version": "0.2.0",
+  "publication_observation": {
+    "as_of_utc": "2026-12-09T05:46:55.100471+00:00",
+    "compiled_demo_asset_status": "Consult the current catalog and the release attachments for the exact Unreal patch.",
+    "current_catalog": "../../../RELEASES.json",
+    "current_release_list": "https://github.com/platanogames/PGX-Framework/releases",
+    "meaning": "All publication-status fields in this immutable source snapshot describe GitHub at the recorded time only. They are not a current download index."
+  },
   "publication_status": "candidate",
   "remote_publication_verified": false,
   "snapshot_source_tree_sha256": "a88e018bb7e232388e02c20c75bb06355c108e6cfb577a40cded585ddb4fe693",
