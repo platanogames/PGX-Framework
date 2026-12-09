@@ -1,0 +1,11 @@
+{
+	"module_id": "pgxdocs_sample",
+	"title": "PGX Docs — Getting Started",
+	"version": "0.1.0",
+	"root": ".",
+	"order": 999,
+	"tags": ["docs", "getting-started"],
+	"chapters": [
+		{ "id": "welcome", "title": "Welcome", "file": "00_Welcome.md" }
+	]
+}
