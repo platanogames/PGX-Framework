@@ -1,0 +1,74 @@
+# PGX Framework
+
+> Modular Unreal Engine 5 C++ and Blueprint plugin framework providing shared configuration, typed messaging, state flow, persistence, audio, loading, and editor diagnostics. PGX provides the infrastructure; your project owns the gameplay.
+
+## Start Here (Progressive Loading)
+
+- [AGENTS.md](AGENTS.md): Canonical instructions, architectural invariants, task-to-file routing table, and build/test commands for AI coding assistants (optional root adapter files forward automatically to `AGENTS.md`).
+- [ai/manifest.json](ai/manifest.json): Machine-readable inventory of all 26 public plugins, 48 Unreal modules, dependencies, public entry points, tag prefixes, and automation test prefixes.
+- [Samples/PGXDemo/README.md](Samples/PGXDemo/README.md): Working reference project demonstrating `PGXCore` Messages, `PGXGameFlow`, `PGXSave`, and `PGXInput`.
+
+## Architecture & Verification Docs
+
+- [README.md](README.md): Project overview, preview boundaries, and installation steps (English).
+- [README.es.md](README.es.md): Project overview and AI assistant guide (Spanish).
+- [docs/getting-started/quickstart.md](docs/getting-started/quickstart.md): Evaluation checklist and build steps.
+- [docs/architecture/overview.md](docs/architecture/overview.md): Monorepo and plugin boundaries.
+- [docs/architecture/system-map.md](docs/architecture/system-map.md): Dependency graph and product layers.
+- [docs/architecture/modules-and-dependencies.md](docs/architecture/modules-and-dependencies.md): Plugin and module topology.
+- [docs/architecture/runtime-flows.md](docs/architecture/runtime-flows.md): Cross-plugin runtime coordination patterns.
+- [docs/plugins/catalog.md](docs/plugins/catalog.md): Responsibilities and explicit preview boundaries.
+- [docs/validation/verification.md](docs/validation/verification.md): Verified build/test evidence and its limits.
+- [KNOWN_ISSUES.md](KNOWN_ISSUES.md): Verified preview limitations.
+
+## Portable Agent Skills (SKILL.md)
+
+- [pgx-choose-and-wire](skills/pgx-choose-and-wire/SKILL.md): Select the minimal set of PGX plugins for a gameplay or tooling requirement, verify maturity limits, and wire .uproject and .Build.cs dependencies cleanly.
+- [pgx-feature-end-to-end](skills/pgx-feature-end-to-end/SKILL.md): Design and implement a gameplay feature on top of PGX subsystems using typed Gameplay Tag messages, Data Assets, Class Override Pattern, and isolated tests.
+- [pgx-new-plugin](skills/pgx-new-plugin/SKILL.md): Scaffold and structure a new PGX-compatible Unreal Engine plugin with clean Runtime/Editor module separation, inward Core dependencies, observability, and automation tests.
+- [pgx-automation-tests](skills/pgx-automation-tests/SKILL.md): Author and execute safe, isolated Unreal Engine C++ automation tests for PGX plugins without leaking standalone worlds or touching player save slots.
+- [pgx-review-integration](skills/pgx-review-integration/SKILL.md): Audit a PGX plugin change or project integration for dependency leaks, lifecycle/GC bugs, Shipping guards, save isolation, preview overclaims, and test hygiene.
+- [pgx-ue-migration](skills/pgx-ue-migration/SKILL.md): Evaluate, compile, and verify a PGX snapshot on a new Unreal Engine 5.x version using disciplined target rules, asset provenance checks, and honest evidence boundaries.
+
+## Public Plugin Sheets (26 Plugins)
+
+### Foundation
+
+- [PGXCore](ai/plugins/PGXCore.md): Shared types, subsystems, configuration, registry, messages, event handlers, logging, trace, observability, validation and editor primitives. Boundary: Foundation for the selected plugin graph.
+
+### Established preview systems
+
+- [PGXAudio](ai/plugins/PGXAudio.md): Data-driven playback, channels, music/dialogue, pooling, mixing and legacy/Audio Modulation backends. Boundary: Cross-platform and packaged-runtime coverage remains limited.
+- [PGXGameFlow](ai/plugins/PGXGameFlow.md): Multi-channel Gameplay Tag state machine, rules, history and session state. Boundary: APIs may change during the preview.
+- [PGXLoading](ai/plugins/PGXLoading.md): Loading presentation, visual strategies, level flow, streaming and progress. Boundary: Packaged-target coverage remains open.
+- [PGXMGOS](ai/plugins/PGXMGOS.md): Garbage-collection observation, snapshots, baselines, class health and incidents. Boundary: Observation does not replace engine profiling.
+- [PGXPSO](ai/plugins/PGXPSO.md): Data-driven PSO warm-up, batching, deduplication, recording/export and contextual activation. Boundary: Platform-specific pipelines require project validation.
+- [PGXSave](ai/plugins/PGXSave.md): Slots, domains, async save/load, serialization, backup, versioning, migrations and storage providers. Boundary: Project-specific data compatibility remains the integrator's responsibility.
+
+### Functional previews
+
+- [PGXAbility](ai/plugins/PGXAbility.md): Experimental Gameplay Ability System facades for abilities, attributes and effects. Boundary: Projects own ActorInfo and replication setup.
+- [PGXCrafting](ai/plugins/PGXCrafting.md): Recipe registry, validation, simulation and job lifecycle. Boundary: Does not mutate inventory or produce gameplay outputs.
+- [PGXInput](ai/plugins/PGXInput.md): Enhanced Input context application, priority/exclusivity, buffering and manual device override. Boundary: No rebinding or automatic device detection.
+- [PGXInteraction](ai/plugins/PGXInteraction.md): Explicit target registry, selection, prompt snapshots and action lifecycle. Boundary: No automatic trace or overlap detector.
+- [PGXInventory](ai/plugins/PGXInventory.md): Component-based add/remove/stack/transfer with slot and weight limits. Boundary: No persistence, replication, equipment or global coordination.
+- [PGXSpawn](ai/plugins/PGXSpawn.md): Actor spawning, pooling, request lifecycle, budgets and spawn-wave bookkeeping. Boundary: Volume registration, spawn-point selection and several conditions are incomplete.
+- [PGXTrade](ai/plugins/PGXTrade.md): Offers, reputation, information, promises and transaction records. Boundary: Does not transfer external items or currency.
+
+### Structured previews
+
+- [PGXAI](ai/plugins/PGXAI.md): Agent registry and Behavior Tree dispatch/status. Boundary: Perception, planning, state-machine and squad orchestration are not complete.
+- [PGXCamera](ai/plugins/PGXCamera.md): Camera mode and configuration state. Boundary: No blending, modifiers or collision resolution.
+- [PGXColony](ai/plugins/PGXColony.md): Survivor registry, handles, configuration and tags. Boundary: No settlement simulation, policy, needs or jobs.
+- [PGXEnvironment](ai/plugins/PGXEnvironment.md): Zones, authored seeds, thresholds, severity and modifiers. Boundary: Limited editor and Blueprint facade coverage.
+- [PGXUI](ai/plugins/PGXUI.md): Screen-stack, notification and widget-pool state services. Boundary: Does not automatically instantiate or present UMG widgets.
+- [PGXVehicles](ai/plugins/PGXVehicles.md): Vehicle registry and claim, park, refuel and repair state operations. Boundary: No vehicle physics, driving or world binding.
+
+### Editor and verification tools
+
+- [PGXDocs](ai/plugins/PGXDocs.md): Documentation roots, registry, Markdown rendering, tree/search/link validation, watching and editor viewer. Boundary: Automatic provider discovery is not yet a documented guarantee.
+- [PGXEditorTools](ai/plugins/PGXEditorTools.md): Integrated editor hub and inspectors for selected systems and registries. Boundary: Editor-only aggregation layer.
+- [PGXScaffold](ai/plugins/PGXScaffold.md): Project analysis, templates, build plans, validation, transactional execution and rollback. Boundary: Generated output still requires project review.
+- [PGXSimHarness](ai/plugins/PGXSimHarness.md): Editor verification, demo population and partial/missing coverage reporting. Boundary: A diagnostic tool, not proof that every system is complete.
+- [PGXTutorials](ai/plugins/PGXTutorials.md): Editor tutorial hub, overlays and guided actions. Boundary: No stable public extension headers claimed in this preview.
+- [PGXVersionControl](ai/plugins/PGXVersionControl.md): Unreal Source Control overlay for changelists, tags/templates, validation and inspection. Boundary: Provider behavior depends on the active Unreal source-control integration.

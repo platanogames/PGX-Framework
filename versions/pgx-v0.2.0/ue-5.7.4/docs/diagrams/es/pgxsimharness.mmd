@@ -1,0 +1,48 @@
+flowchart LR
+  accTitle: Arquitectura de PGXSimHarness
+  accDescr: PGXSimHarness: 1 módulo declarado y 21 dependencias de plugin habilitadas en su descriptor. No es un orden de ejecución.
+  P["PGXSimHarness"]
+  M0["PGXSimHarnessEditor"]
+  P -->|Editor| M0
+  D0["PGXCore"]
+  P -. depende de .-> D0
+  D1["PGXGameFlow"]
+  P -. depende de .-> D1
+  D2["PGXSave"]
+  P -. depende de .-> D2
+  D3["PGXPSO"]
+  P -. depende de .-> D3
+  D4["PGXLoading"]
+  P -. depende de .-> D4
+  D5["PGXMGOS"]
+  P -. depende de .-> D5
+  D6["PGXAudio"]
+  P -. depende de .-> D6
+  D7["PGXSpawn"]
+  P -. depende de .-> D7
+  D8["PGXAI"]
+  P -. depende de .-> D8
+  D9["PGXAbility"]
+  P -. depende de .-> D9
+  D10["PGXDocs"]
+  P -. depende de .-> D10
+  D11["PGXInput"]
+  P -. depende de .-> D11
+  D12["PGXUI"]
+  P -. depende de .-> D12
+  D13["PGXCamera"]
+  P -. depende de .-> D13
+  D14["PGXInteraction"]
+  P -. depende de .-> D14
+  D15["PGXInventory"]
+  P -. depende de .-> D15
+  D16["PGXColony"]
+  P -. depende de .-> D16
+  D17["PGXCrafting"]
+  P -. depende de .-> D17
+  D18["PGXEnvironment"]
+  P -. depende de .-> D18
+  D19["PGXTrade"]
+  P -. depende de .-> D19
+  D20["PGXVehicles"]
+  P -. depende de .-> D20

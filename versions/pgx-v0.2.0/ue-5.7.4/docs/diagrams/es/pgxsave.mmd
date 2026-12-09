@@ -1,0 +1,10 @@
+flowchart LR
+  accTitle: Arquitectura de PGXSave
+  accDescr: PGXSave: 2 módulos declarados y 1 dependencia de plugin habilitada en su descriptor. No es un orden de ejecución.
+  P["PGXSave"]
+  M0["PGXSaveRuntime"]
+  P -->|Runtime| M0
+  M1["PGXSaveNodes"]
+  P -->|UncookedOnly| M1
+  D0["PGXCore"]
+  P -. depende de .-> D0

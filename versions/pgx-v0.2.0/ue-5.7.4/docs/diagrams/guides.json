@@ -1,0 +1,1996 @@
+{
+  "schema_version": 1,
+  "languages": [
+    "en",
+    "es"
+  ],
+  "plugins": [
+    {
+      "name": "PGXCore",
+      "id": "pgxcore",
+      "text": {
+        "en": {
+          "purpose": "Shared types, subsystems, configuration, registry, messages, event handlers, logging, trace, observability, validation and editor primitives.",
+          "boundary": "Foundation for the selected plugin graph.",
+          "api": [
+            {
+              "name": "UPGXAPIManager",
+              "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Subsystems/PGXAPIManager.h"
+            },
+            {
+              "name": "UPGXConfigSubsystem",
+              "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Subsystems/PGXConfigSubsystem.h"
+            },
+            {
+              "name": "UPGXCoreTaggedRegistrySubsystem",
+              "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Subsystems/PGXCoreTaggedRegistrySubsystem.h"
+            }
+          ]
+        },
+        "es": {
+          "purpose": "Contratos compartidos: configuración, registro, mensajes, manejadores de eventos y observabilidad.",
+          "boundary": "Es la base del conjunto público; un contrato compartido no es una mecánica de juego.",
+          "api": [
+            {
+              "name": "UPGXAPIManager",
+              "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Subsystems/PGXAPIManager.h"
+            },
+            {
+              "name": "UPGXConfigSubsystem",
+              "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Subsystems/PGXConfigSubsystem.h"
+            },
+            {
+              "name": "UPGXCoreTaggedRegistrySubsystem",
+              "header": "Plugins/PGXCore/Source/PGXCoreRuntime/Public/Subsystems/PGXCoreTaggedRegistrySubsystem.h"
+            }
+          ]
+        }
+      },
+      "modules": [
+        {
+          "name": "PGXCoreRuntime",
+          "type": "Runtime",
+          "phase": "Default"
+        },
+        {
+          "name": "PGXCoreEditor",
+          "type": "Editor",
+          "phase": "Default"
+        },
+        {
+          "name": "PGXCoreNodes",
+          "type": "UncookedOnly",
+          "phase": "Default"
+        },
+        {
+          "name": "PGXCoreDeveloper",
+          "type": "DeveloperTool",
+          "phase": "Default"
+        },
+        {
+          "name": "PGXRegistryEditor",
+          "type": "Editor",
+          "phase": "Default"
+        }
+      ],
+      "dependencies": [
+        "SlateIM"
+      ],
+      "extra_flows": [
+        "demo-contador"
+      ],
+      "guides": {
+        "en": "docs/plugins/pgxcore/README.md",
+        "es": "docs/plugins/pgxcore/README.es.md"
+      }
+    },
+    {
+      "name": "PGXGameFlow",
+      "id": "pgxgameflow",
+      "text": {
+        "en": {
+          "purpose": "Multi-channel Gameplay Tag state machine, rules, history and session state.",
+          "boundary": "APIs may change during the preview.",
+          "api": [
+            {
+              "name": "UPGXGameFlowSubsystem",
+              "header": "Plugins/PGXGameFlow/Source/PGXGameFlowRuntime/Public/PGXGameFlowSubsystem.h"
+            },
+            {
+              "name": "UPGXLevelTransitionSubsystem",
+              "header": "Plugins/PGXGameFlow/Source/PGXGameFlowRuntime/Public/PGXLevelTransitionSubsystem.h"
+            },
+            {
+              "name": "UPGXSessionManager",
+              "header": "Plugins/PGXGameFlow/Source/PGXGameFlowRuntime/Public/PGXSessionManager.h"
+            }
+          ]
+        },
+        "es": {
+          "purpose": "Estados por canal y Gameplay Tag, reglas de transición e historial.",
+          "boundary": "Las API pueden cambiar durante la versión preliminar; el filtro de reglas y la aceptación final no son la misma cosa.",
+          "api": [
+            {
+              "name": "UPGXGameFlowSubsystem",
+              "header": "Plugins/PGXGameFlow/Source/PGXGameFlowRuntime/Public/PGXGameFlowSubsystem.h"
+            },
+            {
+              "name": "UPGXLevelTransitionSubsystem",
+              "header": "Plugins/PGXGameFlow/Source/PGXGameFlowRuntime/Public/PGXLevelTransitionSubsystem.h"
+            },
+            {
+              "name": "UPGXSessionManager",
+              "header": "Plugins/PGXGameFlow/Source/PGXGameFlowRuntime/Public/PGXSessionManager.h"
+            }
+          ]
+        }
+      },
+      "modules": [
+        {
+          "name": "PGXGameFlowRuntime",
+          "type": "Runtime",
+          "phase": "Default"
+        },
+        {
+          "name": "PGXGameFlowEditor",
+          "type": "Editor",
+          "phase": "Default"
+        }
+      ],
+      "dependencies": [
+        "PGXCore"
+      ],
+      "extra_flows": [
+        "gameflow-reglas",
+        "demo-contador"
+      ],
+      "guides": {
+        "en": "docs/plugins/pgxgameflow/README.md",
+        "es": "docs/plugins/pgxgameflow/README.es.md"
+      }
+    },
+    {
+      "name": "PGXSave",
+      "id": "pgxsave",
+      "text": {
+        "en": {
+          "purpose": "Slots, domains, async save/load, serialization, backup, versioning, migrations and storage providers.",
+          "boundary": "Project-specific data compatibility remains the integrator's responsibility.",
+          "api": [
+            {
+              "name": "UPGXSaveSubsystem",
+              "header": "Plugins/PGXSave/Source/PGXSaveRuntime/Public/PGXSaveSubsystem.h"
+            },
+            {
+              "name": "UPGXSaveBlueprintLibrary",
+              "header": "Plugins/PGXSave/Source/PGXSaveRuntime/Public/PGXSaveBlueprintLibrary.h"
+            },
+            {
+              "name": "UPGXSaveTestUtility",
+              "header": "Plugins/PGXSave/Source/PGXSaveRuntime/Public/PGXSaveTestUtility.h"
+            }
+          ]
+        },
+        "es": {
+          "purpose": "Slots y dominios de guardado, serialización, copias de seguridad y proveedores de almacenamiento.",
+          "boundary": "La compatibilidad entre versiones de los datos del juego sigue siendo responsabilidad del proyecto.",
+          "api": [
+            {
+              "name": "UPGXSaveSubsystem",
+              "header": "Plugins/PGXSave/Source/PGXSaveRuntime/Public/PGXSaveSubsystem.h"
+            },
+            {
+              "name": "UPGXSaveBlueprintLibrary",
+              "header": "Plugins/PGXSave/Source/PGXSaveRuntime/Public/PGXSaveBlueprintLibrary.h"
+            },
+            {
+              "name": "UPGXSaveTestUtility",
+              "header": "Plugins/PGXSave/Source/PGXSaveRuntime/Public/PGXSaveTestUtility.h"
+            }
+          ]
+        }
+      },
+      "modules": [
+        {
+          "name": "PGXSaveRuntime",
+          "type": "Runtime",
+          "phase": "Default"
+        },
+        {
+          "name": "PGXSaveNodes",
+          "type": "UncookedOnly",
+          "phase": "Default"
+        }
+      ],
+      "dependencies": [
+        "PGXCore"
+      ],
+      "extra_flows": [
+        "save-memoria-persistencia",
+        "demo-contador"
+      ],
+      "guides": {
+        "en": "docs/plugins/pgxsave/README.md",
+        "es": "docs/plugins/pgxsave/README.es.md"
+      }
+    },
+    {
+      "name": "PGXPSO",
+      "id": "pgxpso",
+      "text": {
+        "en": {
+          "purpose": "Data-driven PSO warm-up, batching, deduplication, recording/export and contextual activation.",
+          "boundary": "Platform-specific pipelines require project validation.",
+          "api": [
+            {
+              "name": "UPGXPSOSubsystem",
+              "header": "Plugins/PGXPSO/Source/PGXPSORuntime/Public/PGXPSOSubsystem.h"
+            },
+            {
+              "name": "UPGXPSOBlueprintLibrary",
+              "header": "Plugins/PGXPSO/Source/PGXPSORuntime/Public/PGXPSOBlueprintLibrary.h"
+            },
+            {
+              "name": "UPGXPSOTestUtility",
+              "header": "Plugins/PGXPSO/Source/PGXPSORuntime/Public/PGXPSOTestUtility.h"
+            }
+          ]
+        },
+        "es": {
+          "purpose": "Precalentamiento de PSO por contexto, lotes y eliminación de duplicados.",
+          "boundary": "Hay que validar los pipelines en cada plataforma del proyecto.",
+          "api": [
+            {
+              "name": "UPGXPSOSubsystem",
+              "header": "Plugins/PGXPSO/Source/PGXPSORuntime/Public/PGXPSOSubsystem.h"
+            },
+            {
+              "name": "UPGXPSOBlueprintLibrary",
+              "header": "Plugins/PGXPSO/Source/PGXPSORuntime/Public/PGXPSOBlueprintLibrary.h"
+            },
+            {
+              "name": "UPGXPSOTestUtility",
+              "header": "Plugins/PGXPSO/Source/PGXPSORuntime/Public/PGXPSOTestUtility.h"
+            }
+          ]
+        }
+      },
+      "modules": [
+        {
+          "name": "PGXPSORuntime",
+          "type": "Runtime",
+          "phase": "Default"
+        },
+        {
+          "name": "PGXPSOEditor",
+          "type": "Editor",
+          "phase": "Default"
+        }
+      ],
+      "dependencies": [
+        "PGXCore"
+      ],
+      "extra_flows": [],
+      "guides": {
+        "en": "docs/plugins/pgxpso/README.md",
+        "es": "docs/plugins/pgxpso/README.es.md"
+      }
+    },
+    {
+      "name": "PGXLoading",
+      "id": "pgxloading",
+      "text": {
+        "en": {
+          "purpose": "Loading presentation, visual strategies, level flow, streaming and progress.",
+          "boundary": "Packaged-target coverage remains open.",
+          "api": [
+            {
+              "name": "UPGXLevelFlowSubsystem",
+              "header": "Plugins/PGXLoading/Source/PGXLoadingRuntime/Public/PGXLevelFlowSubsystem.h"
+            },
+            {
+              "name": "UPGXLoadingSubsystem",
+              "header": "Plugins/PGXLoading/Source/PGXLoadingRuntime/Public/PGXLoadingSubsystem.h"
+            },
+            {
+              "name": "UPGXLevelFlowBlueprintLibrary",
+              "header": "Plugins/PGXLoading/Source/PGXLoadingRuntime/Public/PGXLevelFlowBlueprintLibrary.h"
+            }
+          ]
+        },
+        "es": {
+          "purpose": "Presentación de carga, streaming y seguimiento de progreso.",
+          "boundary": "No se da por comprobada la cobertura de todas las plataformas empaquetadas.",
+          "api": [
+            {
+              "name": "UPGXLevelFlowSubsystem",
+              "header": "Plugins/PGXLoading/Source/PGXLoadingRuntime/Public/PGXLevelFlowSubsystem.h"
+            },
+            {
+              "name": "UPGXLoadingSubsystem",
+              "header": "Plugins/PGXLoading/Source/PGXLoadingRuntime/Public/PGXLoadingSubsystem.h"
+            },
+            {
+              "name": "UPGXLevelFlowBlueprintLibrary",
+              "header": "Plugins/PGXLoading/Source/PGXLoadingRuntime/Public/PGXLevelFlowBlueprintLibrary.h"
+            }
+          ]
+        }
+      },
+      "modules": [
+        {
+          "name": "PGXLoadingRuntime",
+          "type": "Runtime",
+          "phase": "Default"
+        },
+        {
+          "name": "PGXLoadingEditor",
+          "type": "Editor",
+          "phase": "Default"
+        }
+      ],
+      "dependencies": [
+        "PGXCore"
+      ],
+      "extra_flows": [],
+      "guides": {
+        "en": "docs/plugins/pgxloading/README.md",
+        "es": "docs/plugins/pgxloading/README.es.md"
+      }
+    },
+    {
+      "name": "PGXMGOS",
+      "id": "pgxmgos",
+      "text": {
+        "en": {
+          "purpose": "Garbage-collection observation, snapshots, baselines, class health and incidents.",
+          "boundary": "Observation does not replace engine profiling.",
+          "api": [
+            {
+              "name": "UPGXGCObserverSubsystem",
+              "header": "Plugins/PGXMGOS/Source/PGXMGOSRuntime/Public/PGXGCObserverSubsystem.h"
+            },
+            {
+              "name": "UPGXMGOSBlueprintLibrary",
+              "header": "Plugins/PGXMGOS/Source/PGXMGOSRuntime/Public/PGXMGOSBlueprintLibrary.h"
+            },
+            {
+              "name": "UPGXMGOSTestUtility",
+              "header": "Plugins/PGXMGOS/Source/PGXMGOSRuntime/Public/PGXMGOSTestUtility.h"
+            }
+          ]
+        },
+        "es": {
+          "purpose": "Observación de la recolección de basura, instantáneas y líneas base por clase.",
+          "boundary": "No sustituye al perfilado del motor.",
+          "api": [
+            {
+              "name": "UPGXGCObserverSubsystem",
+              "header": "Plugins/PGXMGOS/Source/PGXMGOSRuntime/Public/PGXGCObserverSubsystem.h"
+            },
+            {
+              "name": "UPGXMGOSBlueprintLibrary",
+              "header": "Plugins/PGXMGOS/Source/PGXMGOSRuntime/Public/PGXMGOSBlueprintLibrary.h"
+            },
+            {
+              "name": "UPGXMGOSTestUtility",
+              "header": "Plugins/PGXMGOS/Source/PGXMGOSRuntime/Public/PGXMGOSTestUtility.h"
+            }
+          ]
+        }
+      },
+      "modules": [
+        {
+          "name": "PGXMGOSRuntime",
+          "type": "Runtime",
+          "phase": "Default"
+        },
+        {
+          "name": "PGXMGOSEditor",
+          "type": "Editor",
+          "phase": "Default"
+        }
+      ],
+      "dependencies": [
+        "PGXCore"
+      ],
+      "extra_flows": [],
+      "guides": {
+        "en": "docs/plugins/pgxmgos/README.md",
+        "es": "docs/plugins/pgxmgos/README.es.md"
+      }
+    },
+    {
+      "name": "PGXAudio",
+      "id": "pgxaudio",
+      "text": {
+        "en": {
+          "purpose": "Data-driven playback, channels, music/dialogue, pooling, mixing and legacy/Audio Modulation backends.",
+          "boundary": "Cross-platform and packaged-runtime coverage remains limited.",
+          "api": [
+            {
+              "name": "UPGXAudioMixSubsystem",
+              "header": "Plugins/PGXAudio/Source/PGXAudioRuntime/Public/Mix/PGXAudioMixSubsystem.h"
+            },
+            {
+              "name": "UPGXAudioSubsystem",
+              "header": "Plugins/PGXAudio/Source/PGXAudioRuntime/Public/PGXAudioSubsystem.h"
+            },
+            {
+              "name": "UPGXAudioComponent",
+              "header": "Plugins/PGXAudio/Source/PGXAudioRuntime/Public/Component/PGXAudioComponent.h"
+            }
+          ]
+        },
+        "es": {
+          "purpose": "Reproducción, canales, música, diálogo, mezcla y reutilización de reproductores.",
+          "boundary": "Coexisten el backend clásico y Audio Modulation; la cobertura entre plataformas es limitada.",
+          "api": [
+            {
+              "name": "UPGXAudioMixSubsystem",
+              "header": "Plugins/PGXAudio/Source/PGXAudioRuntime/Public/Mix/PGXAudioMixSubsystem.h"
+            },
+            {
+              "name": "UPGXAudioSubsystem",
+              "header": "Plugins/PGXAudio/Source/PGXAudioRuntime/Public/PGXAudioSubsystem.h"
+            },
+            {
+              "name": "UPGXAudioComponent",
+              "header": "Plugins/PGXAudio/Source/PGXAudioRuntime/Public/Component/PGXAudioComponent.h"
+            }
+          ]
+        }
+      },
+      "modules": [
+        {
+          "name": "PGXAudioRuntime",
+          "type": "Runtime",
+          "phase": "Default"
+        },
+        {
+          "name": "PGXAudioEditor",
+          "type": "Editor",
+          "phase": "Default"
+        }
+      ],
+      "dependencies": [
+        "PGXCore",
+        "AudioModulation"
+      ],
+      "extra_flows": [],
+      "guides": {
+        "en": "docs/plugins/pgxaudio/README.md",
+        "es": "docs/plugins/pgxaudio/README.es.md"
+      }
+    },
+    {
+      "name": "PGXDocs",
+      "id": "pgxdocs",
+      "text": {
+        "en": {
+          "purpose": "Documentation roots, registry, Markdown rendering, tree/search/link validation, watching and editor viewer.",
+          "boundary": "Automatic provider discovery is not yet a documented guarantee.",
+          "api": [
+            {
+              "name": "UPGXDocsSettings",
+              "header": "Plugins/PGXDocs/Source/PGXDocs/Public/PGXDocsSettings.h"
+            }
+          ]
+        },
+        "es": {
+          "purpose": "Registro de documentación, Markdown, búsqueda, enlaces y visor del editor.",
+          "boundary": "No se garantiza el descubrimiento automático de proveedores.",
+          "api": [
+            {
+              "name": "UPGXDocsSettings",
+              "header": "Plugins/PGXDocs/Source/PGXDocs/Public/PGXDocsSettings.h"
+            }
+          ]
+        }
+      },
+      "modules": [
+        {
+          "name": "PGXDocs",
+          "type": "Editor",
+          "phase": "Default"
+        },
+        {
+          "name": "PGXDocsEditor",
+          "type": "Editor",
+          "phase": "Default"
+        }
+      ],
+      "dependencies": [
+        "PGXCore"
+      ],
+      "extra_flows": [],
+      "guides": {
+        "en": "docs/plugins/pgxdocs/README.md",
+        "es": "docs/plugins/pgxdocs/README.es.md"
+      }
+    },
+    {
+      "name": "PGXVersionControl",
+      "id": "pgxversioncontrol",
+      "text": {
+        "en": {
+          "purpose": "Unreal Source Control overlay for changelists, tags/templates, validation and inspection.",
+          "boundary": "Provider behavior depends on the active Unreal source-control integration.",
+          "api": [
+            {
+              "name": "UPGXSourceControlSubsystem",
+              "header": "Plugins/PGXVersionControl/Source/PGXVersionControlEditor/Public/PGXSourceControlSubsystem.h"
+            },
+            {
+              "name": "UPGXVersionControlSettings",
+              "header": "Plugins/PGXVersionControl/Source/PGXVersionControlEditor/Public/PGXVersionControlSettings.h"
+            }
+          ]
+        },
+        "es": {
+          "purpose": "Changelists, validaciones e inspección sobre el control de versiones de Unreal.",
+          "boundary": "El comportamiento depende del proveedor activo de Unreal.",
+          "api": [
+            {
+              "name": "UPGXSourceControlSubsystem",
+              "header": "Plugins/PGXVersionControl/Source/PGXVersionControlEditor/Public/PGXSourceControlSubsystem.h"
+            },
+            {
+              "name": "UPGXVersionControlSettings",
+              "header": "Plugins/PGXVersionControl/Source/PGXVersionControlEditor/Public/PGXVersionControlSettings.h"
+            }
+          ]
+        }
+      },
+      "modules": [
+        {
+          "name": "PGXVersionControlEditor",
+          "type": "Editor",
+          "phase": "Default"
+        }
+      ],
+      "dependencies": [
+        "PGXCore"
+      ],
+      "extra_flows": [],
+      "guides": {
+        "en": "docs/plugins/pgxversioncontrol/README.md",
+        "es": "docs/plugins/pgxversioncontrol/README.es.md"
+      }
+    },
+    {
+      "name": "PGXTutorials",
+      "id": "pgxtutorials",
+      "text": {
+        "en": {
+          "purpose": "Editor tutorial hub, overlays and guided actions.",
+          "boundary": "No stable public extension headers claimed in this preview.",
+          "api": []
+        },
+        "es": {
+          "purpose": "Centro de tutoriales, indicaciones y acciones guiadas dentro del editor.",
+          "boundary": "No se promete una API pública de extensión estable en esta versión.",
+          "api": []
+        }
+      },
+      "modules": [
+        {
+          "name": "PGXTutorialsEditor",
+          "type": "Editor",
+          "phase": "Default"
+        }
+      ],
+      "dependencies": [
+        "PGXCore",
+        "EditorScriptingUtilities"
+      ],
+      "extra_flows": [],
+      "guides": {
+        "en": "docs/plugins/pgxtutorials/README.md",
+        "es": "docs/plugins/pgxtutorials/README.es.md"
+      }
+    },
+    {
+      "name": "PGXScaffold",
+      "id": "pgxscaffold",
+      "text": {
+        "en": {
+          "purpose": "Project analysis, templates, build plans, validation, transactional execution and rollback.",
+          "boundary": "Generated output still requires project review.",
+          "api": []
+        },
+        "es": {
+          "purpose": "Plantillas y planes de creación con validación, ejecución y reversión.",
+          "boundary": "El proyecto debe revisar los resultados generados.",
+          "api": []
+        }
+      },
+      "modules": [
+        {
+          "name": "PGXScaffoldEditor",
+          "type": "Editor",
+          "phase": "Default"
+        }
+      ],
+      "dependencies": [
+        "PGXCore"
+      ],
+      "extra_flows": [],
+      "guides": {
+        "en": "docs/plugins/pgxscaffold/README.md",
+        "es": "docs/plugins/pgxscaffold/README.es.md"
+      }
+    },
+    {
+      "name": "PGXEditorTools",
+      "id": "pgxeditortools",
+      "text": {
+        "en": {
+          "purpose": "Integrated editor hub and inspectors for selected systems and registries.",
+          "boundary": "Editor-only aggregation layer.",
+          "api": []
+        },
+        "es": {
+          "purpose": "Centro de inspectores y herramientas de los sistemas seleccionados.",
+          "boundary": "Es una capa del editor, no del runtime empaquetado.",
+          "api": []
+        }
+      },
+      "modules": [
+        {
+          "name": "PGXEditorToolsEditor",
+          "type": "Editor",
+          "phase": "Default"
+        }
+      ],
+      "dependencies": [
+        "PGXCore",
+        "PGXVersionControl",
+        "PGXGameFlow",
+        "PGXSave",
+        "PGXPSO",
+        "PGXLoading",
+        "PGXMGOS",
+        "PGXAudio"
+      ],
+      "extra_flows": [],
+      "guides": {
+        "en": "docs/plugins/pgxeditortools/README.md",
+        "es": "docs/plugins/pgxeditortools/README.es.md"
+      }
+    },
+    {
+      "name": "PGXSimHarness",
+      "id": "pgxsimharness",
+      "text": {
+        "en": {
+          "purpose": "Editor verification, demo population and partial/missing coverage reporting.",
+          "boundary": "A diagnostic tool, not proof that every system is complete.",
+          "api": []
+        },
+        "es": {
+          "purpose": "Población de demos y verificación desde el editor, incluida la cobertura parcial o ausente.",
+          "boundary": "Es diagnóstico; no certifica que todos los sistemas estén completos.",
+          "api": []
+        }
+      },
+      "modules": [
+        {
+          "name": "PGXSimHarnessEditor",
+          "type": "Editor",
+          "phase": "Default"
+        }
+      ],
+      "dependencies": [
+        "PGXCore",
+        "PGXGameFlow",
+        "PGXSave",
+        "PGXPSO",
+        "PGXLoading",
+        "PGXMGOS",
+        "PGXAudio",
+        "PGXSpawn",
+        "PGXAI",
+        "PGXAbility",
+        "PGXDocs",
+        "PGXInput",
+        "PGXUI",
+        "PGXCamera",
+        "PGXInteraction",
+        "PGXInventory",
+        "PGXColony",
+        "PGXCrafting",
+        "PGXEnvironment",
+        "PGXTrade",
+        "PGXVehicles"
+      ],
+      "extra_flows": [],
+      "guides": {
+        "en": "docs/plugins/pgxsimharness/README.md",
+        "es": "docs/plugins/pgxsimharness/README.es.md"
+      }
+    },
+    {
+      "name": "PGXCamera",
+      "id": "pgxcamera",
+      "text": {
+        "en": {
+          "purpose": "Camera mode and configuration state.",
+          "boundary": "No blending, modifiers or collision resolution.",
+          "api": [
+            {
+              "name": "UPGXCameraSubsystem",
+              "header": "Plugins/PGXCamera/Source/PGXCameraRuntime/Public/PGXCameraSubsystem.h"
+            },
+            {
+              "name": "UPGXCameraComponent",
+              "header": "Plugins/PGXCamera/Source/PGXCameraRuntime/Public/PGXCameraComponent.h"
+            }
+          ]
+        },
+        "es": {
+          "purpose": "Gestión del modo de cámara y su configuración.",
+          "boundary": "No hace mezclas de cámaras, modificadores ni resolución de colisiones.",
+          "api": [
+            {
+              "name": "UPGXCameraSubsystem",
+              "header": "Plugins/PGXCamera/Source/PGXCameraRuntime/Public/PGXCameraSubsystem.h"
+            },
+            {
+              "name": "UPGXCameraComponent",
+              "header": "Plugins/PGXCamera/Source/PGXCameraRuntime/Public/PGXCameraComponent.h"
+            }
+          ]
+        }
+      },
+      "modules": [
+        {
+          "name": "PGXCameraRuntime",
+          "type": "Runtime",
+          "phase": "Default"
+        },
+        {
+          "name": "PGXCameraEditor",
+          "type": "Editor",
+          "phase": "PostEngineInit"
+        }
+      ],
+      "dependencies": [
+        "PGXCore"
+      ],
+      "extra_flows": [],
+      "guides": {
+        "en": "docs/plugins/pgxcamera/README.md",
+        "es": "docs/plugins/pgxcamera/README.es.md"
+      }
+    },
+    {
+      "name": "PGXUI",
+      "id": "pgxui",
+      "text": {
+        "en": {
+          "purpose": "Screen-stack, notification and widget-pool state services.",
+          "boundary": "Does not automatically instantiate or present UMG widgets.",
+          "api": [
+            {
+              "name": "UPGXUISubsystem",
+              "header": "Plugins/PGXUI/Source/PGXUIRuntime/Public/PGXUISubsystem.h"
+            },
+            {
+              "name": "UPGXUIBlueprintLibrary",
+              "header": "Plugins/PGXUI/Source/PGXUIRuntime/Public/PGXUIBlueprintLibrary.h"
+            },
+            {
+              "name": "UPGXUITestUtility",
+              "header": "Plugins/PGXUI/Source/PGXUIRuntime/Public/PGXUITestUtility.h"
+            }
+          ]
+        },
+        "es": {
+          "purpose": "Estado de la pila de pantallas, notificaciones y pool de widgets.",
+          "boundary": "No crea ni presenta automáticamente widgets de UMG.",
+          "api": [
+            {
+              "name": "UPGXUISubsystem",
+              "header": "Plugins/PGXUI/Source/PGXUIRuntime/Public/PGXUISubsystem.h"
+            },
+            {
+              "name": "UPGXUIBlueprintLibrary",
+              "header": "Plugins/PGXUI/Source/PGXUIRuntime/Public/PGXUIBlueprintLibrary.h"
+            },
+            {
+              "name": "UPGXUITestUtility",
+              "header": "Plugins/PGXUI/Source/PGXUIRuntime/Public/PGXUITestUtility.h"
+            }
+          ]
+        }
+      },
+      "modules": [
+        {
+          "name": "PGXUIRuntime",
+          "type": "Runtime",
+          "phase": "Default"
+        },
+        {
+          "name": "PGXUIEditor",
+          "type": "Editor",
+          "phase": "Default"
+        }
+      ],
+      "dependencies": [
+        "PGXCore"
+      ],
+      "extra_flows": [],
+      "guides": {
+        "en": "docs/plugins/pgxui/README.md",
+        "es": "docs/plugins/pgxui/README.es.md"
+      }
+    },
+    {
+      "name": "PGXInput",
+      "id": "pgxinput",
+      "text": {
+        "en": {
+          "purpose": "Enhanced Input context application, priority/exclusivity, buffering and manual device override.",
+          "boundary": "No rebinding or automatic device detection.",
+          "api": [
+            {
+              "name": "UPGXInputDeviceManager",
+              "header": "Plugins/PGXInput/Source/PGXInputRuntime/Public/PGXInputDeviceManager.h"
+            },
+            {
+              "name": "UPGXInputSubsystem",
+              "header": "Plugins/PGXInput/Source/PGXInputRuntime/Public/PGXInputSubsystem.h"
+            },
+            {
+              "name": "UPGXInputBlueprintLibrary",
+              "header": "Plugins/PGXInput/Source/PGXInputRuntime/Public/PGXInputBlueprintLibrary.h"
+            }
+          ]
+        },
+        "es": {
+          "purpose": "Contextos de Enhanced Input, prioridades, exclusividad y búfer de entradas.",
+          "boundary": "No ofrece reasignación de controles ni detección automática del dispositivo.",
+          "api": [
+            {
+              "name": "UPGXInputDeviceManager",
+              "header": "Plugins/PGXInput/Source/PGXInputRuntime/Public/PGXInputDeviceManager.h"
+            },
+            {
+              "name": "UPGXInputSubsystem",
+              "header": "Plugins/PGXInput/Source/PGXInputRuntime/Public/PGXInputSubsystem.h"
+            },
+            {
+              "name": "UPGXInputBlueprintLibrary",
+              "header": "Plugins/PGXInput/Source/PGXInputRuntime/Public/PGXInputBlueprintLibrary.h"
+            }
+          ]
+        }
+      },
+      "modules": [
+        {
+          "name": "PGXInputRuntime",
+          "type": "Runtime",
+          "phase": "Default"
+        },
+        {
+          "name": "PGXInputEditor",
+          "type": "Editor",
+          "phase": "Default"
+        }
+      ],
+      "dependencies": [
+        "PGXCore",
+        "EnhancedInput"
+      ],
+      "extra_flows": [],
+      "guides": {
+        "en": "docs/plugins/pgxinput/README.md",
+        "es": "docs/plugins/pgxinput/README.es.md"
+      }
+    },
+    {
+      "name": "PGXInteraction",
+      "id": "pgxinteraction",
+      "text": {
+        "en": {
+          "purpose": "Explicit target registry, selection, prompt snapshots and action lifecycle.",
+          "boundary": "No automatic trace or overlap detector.",
+          "api": [
+            {
+              "name": "UPGXInteractionComponent",
+              "header": "Plugins/PGXInteraction/Source/PGXInteractionRuntime/Public/PGXInteractionComponent.h"
+            },
+            {
+              "name": "UPGXInteractionBlueprintLibrary",
+              "header": "Plugins/PGXInteraction/Source/PGXInteractionRuntime/Public/PGXInteractionBlueprintLibrary.h"
+            }
+          ]
+        },
+        "es": {
+          "purpose": "Registro explícito y selección de objetivos, indicaciones y ciclo de acciones.",
+          "boundary": "No detecta objetivos automáticamente mediante trazas o solapes.",
+          "api": [
+            {
+              "name": "UPGXInteractionComponent",
+              "header": "Plugins/PGXInteraction/Source/PGXInteractionRuntime/Public/PGXInteractionComponent.h"
+            },
+            {
+              "name": "UPGXInteractionBlueprintLibrary",
+              "header": "Plugins/PGXInteraction/Source/PGXInteractionRuntime/Public/PGXInteractionBlueprintLibrary.h"
+            }
+          ]
+        }
+      },
+      "modules": [
+        {
+          "name": "PGXInteractionRuntime",
+          "type": "Runtime",
+          "phase": "Default"
+        },
+        {
+          "name": "PGXInteractionEditor",
+          "type": "Editor",
+          "phase": "Default"
+        }
+      ],
+      "dependencies": [
+        "PGXCore"
+      ],
+      "extra_flows": [],
+      "guides": {
+        "en": "docs/plugins/pgxinteraction/README.md",
+        "es": "docs/plugins/pgxinteraction/README.es.md"
+      }
+    },
+    {
+      "name": "PGXInventory",
+      "id": "pgxinventory",
+      "text": {
+        "en": {
+          "purpose": "Component-based add/remove/stack/transfer with slot and weight limits.",
+          "boundary": "No persistence, replication, equipment or global coordination.",
+          "api": [
+            {
+              "name": "UPGXInventorySubsystem",
+              "header": "Plugins/PGXInventory/Source/PGXInventoryRuntime/Public/PGXInventorySubsystem.h"
+            },
+            {
+              "name": "UPGXInventoryComponent",
+              "header": "Plugins/PGXInventory/Source/PGXInventoryRuntime/Public/PGXInventoryComponent.h"
+            },
+            {
+              "name": "UPGXInventoryBlueprintLibrary",
+              "header": "Plugins/PGXInventory/Source/PGXInventoryRuntime/Public/PGXInventoryBlueprintLibrary.h"
+            }
+          ]
+        },
+        "es": {
+          "purpose": "Añadir, retirar, apilar y transferir objetos con límites de peso y slots.",
+          "boundary": "No incorpora persistencia, replicación ni equipamiento.",
+          "api": [
+            {
+              "name": "UPGXInventorySubsystem",
+              "header": "Plugins/PGXInventory/Source/PGXInventoryRuntime/Public/PGXInventorySubsystem.h"
+            },
+            {
+              "name": "UPGXInventoryComponent",
+              "header": "Plugins/PGXInventory/Source/PGXInventoryRuntime/Public/PGXInventoryComponent.h"
+            },
+            {
+              "name": "UPGXInventoryBlueprintLibrary",
+              "header": "Plugins/PGXInventory/Source/PGXInventoryRuntime/Public/PGXInventoryBlueprintLibrary.h"
+            }
+          ]
+        }
+      },
+      "modules": [
+        {
+          "name": "PGXInventoryRuntime",
+          "type": "Runtime",
+          "phase": "Default"
+        },
+        {
+          "name": "PGXInventoryEditor",
+          "type": "Editor",
+          "phase": "PostEngineInit"
+        }
+      ],
+      "dependencies": [
+        "PGXCore"
+      ],
+      "extra_flows": [],
+      "guides": {
+        "en": "docs/plugins/pgxinventory/README.md",
+        "es": "docs/plugins/pgxinventory/README.es.md"
+      }
+    },
+    {
+      "name": "PGXAbility",
+      "id": "pgxability",
+      "text": {
+        "en": {
+          "purpose": "Experimental Gameplay Ability System facades for abilities, attributes and effects.",
+          "boundary": "Projects own ActorInfo and replication setup.",
+          "api": [
+            {
+              "name": "UPGXAbilitySubsystem",
+              "header": "Plugins/PGXAbility/Source/PGXAbilityRuntime/Public/PGXAbilitySubsystem.h"
+            },
+            {
+              "name": "UPGXAbilityComponent",
+              "header": "Plugins/PGXAbility/Source/PGXAbilityRuntime/Public/PGXAbilityComponent.h"
+            },
+            {
+              "name": "UPGXAbilityBlueprintLibrary",
+              "header": "Plugins/PGXAbility/Source/PGXAbilityRuntime/Public/PGXAbilityBlueprintLibrary.h"
+            }
+          ]
+        },
+        "es": {
+          "purpose": "Fachadas experimentales para habilidades, atributos y efectos del Gameplay Ability System.",
+          "boundary": "El proyecto configura ActorInfo y la replicación.",
+          "api": [
+            {
+              "name": "UPGXAbilitySubsystem",
+              "header": "Plugins/PGXAbility/Source/PGXAbilityRuntime/Public/PGXAbilitySubsystem.h"
+            },
+            {
+              "name": "UPGXAbilityComponent",
+              "header": "Plugins/PGXAbility/Source/PGXAbilityRuntime/Public/PGXAbilityComponent.h"
+            },
+            {
+              "name": "UPGXAbilityBlueprintLibrary",
+              "header": "Plugins/PGXAbility/Source/PGXAbilityRuntime/Public/PGXAbilityBlueprintLibrary.h"
+            }
+          ]
+        }
+      },
+      "modules": [
+        {
+          "name": "PGXAbilityRuntime",
+          "type": "Runtime",
+          "phase": "Default"
+        },
+        {
+          "name": "PGXAbilityEditor",
+          "type": "Editor",
+          "phase": "Default"
+        }
+      ],
+      "dependencies": [
+        "PGXCore",
+        "GameplayAbilities"
+      ],
+      "extra_flows": [],
+      "guides": {
+        "en": "docs/plugins/pgxability/README.md",
+        "es": "docs/plugins/pgxability/README.es.md"
+      }
+    },
+    {
+      "name": "PGXSpawn",
+      "id": "pgxspawn",
+      "text": {
+        "en": {
+          "purpose": "Actor spawning, pooling, request lifecycle, budgets and spawn-wave bookkeeping.",
+          "boundary": "Volume registration, spawn-point selection and several conditions are incomplete.",
+          "api": [
+            {
+              "name": "UPGXSpawnSubsystem",
+              "header": "Plugins/PGXSpawn/Source/PGXSpawnRuntime/Public/PGXSpawnSubsystem.h"
+            },
+            {
+              "name": "UPGXSpawnBlueprintLibrary",
+              "header": "Plugins/PGXSpawn/Source/PGXSpawnRuntime/Public/UPGXSpawnBlueprintLibrary.h"
+            },
+            {
+              "name": "UPGXSpawnSettings",
+              "header": "Plugins/PGXSpawn/Source/PGXSpawnRuntime/Public/PGXSpawnSettings.h"
+            }
+          ]
+        },
+        "es": {
+          "purpose": "Creación y pooling de actores, solicitudes, presupuestos y contabilidad de oleadas.",
+          "boundary": "La selección de puntos, el registro de volúmenes y varias condiciones no están completos.",
+          "api": [
+            {
+              "name": "UPGXSpawnSubsystem",
+              "header": "Plugins/PGXSpawn/Source/PGXSpawnRuntime/Public/PGXSpawnSubsystem.h"
+            },
+            {
+              "name": "UPGXSpawnBlueprintLibrary",
+              "header": "Plugins/PGXSpawn/Source/PGXSpawnRuntime/Public/UPGXSpawnBlueprintLibrary.h"
+            },
+            {
+              "name": "UPGXSpawnSettings",
+              "header": "Plugins/PGXSpawn/Source/PGXSpawnRuntime/Public/PGXSpawnSettings.h"
+            }
+          ]
+        }
+      },
+      "modules": [
+        {
+          "name": "PGXSpawnRuntime",
+          "type": "Runtime",
+          "phase": "Default"
+        },
+        {
+          "name": "PGXSpawnEditor",
+          "type": "Editor",
+          "phase": "Default"
+        }
+      ],
+      "dependencies": [
+        "PGXCore"
+      ],
+      "extra_flows": [],
+      "guides": {
+        "en": "docs/plugins/pgxspawn/README.md",
+        "es": "docs/plugins/pgxspawn/README.es.md"
+      }
+    },
+    {
+      "name": "PGXAI",
+      "id": "pgxai",
+      "text": {
+        "en": {
+          "purpose": "Agent registry and Behavior Tree dispatch/status.",
+          "boundary": "Perception, planning, state-machine and squad orchestration are not complete.",
+          "api": [
+            {
+              "name": "UPGXAISubsystem",
+              "header": "Plugins/PGXAI/Source/PGXAIRuntime/Public/PGXAISubsystem.h"
+            },
+            {
+              "name": "UPGXPerceptionComponent",
+              "header": "Plugins/PGXAI/Source/PGXAIRuntime/Public/PGXPerceptionComponent.h"
+            },
+            {
+              "name": "UPGXAIBlueprintLibrary",
+              "header": "Plugins/PGXAI/Source/PGXAIRuntime/Public/PGXAIBlueprintLibrary.h"
+            }
+          ]
+        },
+        "es": {
+          "purpose": "Registro de agentes de juego y ejecución y consulta de Behavior Trees.",
+          "boundary": "No es el asistente de programación. Percepción, planificación y coordinación de escuadras no están completas.",
+          "api": [
+            {
+              "name": "UPGXAISubsystem",
+              "header": "Plugins/PGXAI/Source/PGXAIRuntime/Public/PGXAISubsystem.h"
+            },
+            {
+              "name": "UPGXPerceptionComponent",
+              "header": "Plugins/PGXAI/Source/PGXAIRuntime/Public/PGXPerceptionComponent.h"
+            },
+            {
+              "name": "UPGXAIBlueprintLibrary",
+              "header": "Plugins/PGXAI/Source/PGXAIRuntime/Public/PGXAIBlueprintLibrary.h"
+            }
+          ]
+        }
+      },
+      "modules": [
+        {
+          "name": "PGXAIRuntime",
+          "type": "Runtime",
+          "phase": "Default"
+        },
+        {
+          "name": "PGXAIEditor",
+          "type": "Editor",
+          "phase": "Default"
+        }
+      ],
+      "dependencies": [
+        "PGXCore"
+      ],
+      "extra_flows": [],
+      "guides": {
+        "en": "docs/plugins/pgxai/README.md",
+        "es": "docs/plugins/pgxai/README.es.md"
+      }
+    },
+    {
+      "name": "PGXColony",
+      "id": "pgxcolony",
+      "text": {
+        "en": {
+          "purpose": "Survivor registry, handles, configuration and tags.",
+          "boundary": "No settlement simulation, policy, needs or jobs.",
+          "api": [
+            {
+              "name": "UPGXColonySubsystem",
+              "header": "Plugins/PGXColony/Source/PGXColonyRuntime/Public/PGXColonySubsystem.h"
+            },
+            {
+              "name": "UPGXColonyTestUtility",
+              "header": "Plugins/PGXColony/Source/PGXColonyRuntime/Public/PGXColonyTestUtility.h"
+            },
+            {
+              "name": "UPGXColonySettings",
+              "header": "Plugins/PGXColony/Source/PGXColonyRuntime/Public/PGXColonySettings.h"
+            }
+          ]
+        },
+        "es": {
+          "purpose": "Registro de supervivientes, identificadores, configuración y etiquetas.",
+          "boundary": "No simula asentamientos, necesidades ni trabajos.",
+          "api": [
+            {
+              "name": "UPGXColonySubsystem",
+              "header": "Plugins/PGXColony/Source/PGXColonyRuntime/Public/PGXColonySubsystem.h"
+            },
+            {
+              "name": "UPGXColonyTestUtility",
+              "header": "Plugins/PGXColony/Source/PGXColonyRuntime/Public/PGXColonyTestUtility.h"
+            },
+            {
+              "name": "UPGXColonySettings",
+              "header": "Plugins/PGXColony/Source/PGXColonyRuntime/Public/PGXColonySettings.h"
+            }
+          ]
+        }
+      },
+      "modules": [
+        {
+          "name": "PGXColonyRuntime",
+          "type": "Runtime",
+          "phase": "Default"
+        }
+      ],
+      "dependencies": [
+        "PGXCore"
+      ],
+      "extra_flows": [],
+      "guides": {
+        "en": "docs/plugins/pgxcolony/README.md",
+        "es": "docs/plugins/pgxcolony/README.es.md"
+      }
+    },
+    {
+      "name": "PGXCrafting",
+      "id": "pgxcrafting",
+      "text": {
+        "en": {
+          "purpose": "Recipe registry, validation, simulation and job lifecycle.",
+          "boundary": "Does not mutate inventory or produce gameplay outputs.",
+          "api": [
+            {
+              "name": "UPGXCraftingSubsystem",
+              "header": "Plugins/PGXCrafting/Source/PGXCraftingRuntime/Public/PGXCraftingSubsystem.h"
+            },
+            {
+              "name": "UPGXCraftingBlueprintLibrary",
+              "header": "Plugins/PGXCrafting/Source/PGXCraftingRuntime/Public/PGXCraftingBlueprintLibrary.h"
+            }
+          ]
+        },
+        "es": {
+          "purpose": "Registro de recetas, validación, simulación y ciclo de trabajos.",
+          "boundary": "No modifica el inventario ni entrega resultados de gameplay por sí solo.",
+          "api": [
+            {
+              "name": "UPGXCraftingSubsystem",
+              "header": "Plugins/PGXCrafting/Source/PGXCraftingRuntime/Public/PGXCraftingSubsystem.h"
+            },
+            {
+              "name": "UPGXCraftingBlueprintLibrary",
+              "header": "Plugins/PGXCrafting/Source/PGXCraftingRuntime/Public/PGXCraftingBlueprintLibrary.h"
+            }
+          ]
+        }
+      },
+      "modules": [
+        {
+          "name": "PGXCraftingRuntime",
+          "type": "Runtime",
+          "phase": "Default"
+        },
+        {
+          "name": "PGXCraftingEditor",
+          "type": "Editor",
+          "phase": "Default"
+        }
+      ],
+      "dependencies": [
+        "PGXCore"
+      ],
+      "extra_flows": [],
+      "guides": {
+        "en": "docs/plugins/pgxcrafting/README.md",
+        "es": "docs/plugins/pgxcrafting/README.es.md"
+      }
+    },
+    {
+      "name": "PGXEnvironment",
+      "id": "pgxenvironment",
+      "text": {
+        "en": {
+          "purpose": "Zones, authored seeds, thresholds, severity and modifiers.",
+          "boundary": "Limited editor and Blueprint facade coverage.",
+          "api": [
+            {
+              "name": "UPGXEnvironmentSubsystem",
+              "header": "Plugins/PGXEnvironment/Source/PGXEnvironmentRuntime/Public/PGXEnvironmentSubsystem.h"
+            },
+            {
+              "name": "UPGXEnvironmentBlueprintLibrary",
+              "header": "Plugins/PGXEnvironment/Source/PGXEnvironmentRuntime/Public/PGXEnvironmentBlueprintLibrary.h"
+            },
+            {
+              "name": "UPGXEnvironmentTestUtility",
+              "header": "Plugins/PGXEnvironment/Source/PGXEnvironmentRuntime/Public/PGXEnvironmentTestUtility.h"
+            }
+          ]
+        },
+        "es": {
+          "purpose": "Zonas, semillas definidas por el proyecto, umbrales, severidad y modificadores.",
+          "boundary": "La cobertura de herramientas de editor y fachadas Blueprint es limitada.",
+          "api": [
+            {
+              "name": "UPGXEnvironmentSubsystem",
+              "header": "Plugins/PGXEnvironment/Source/PGXEnvironmentRuntime/Public/PGXEnvironmentSubsystem.h"
+            },
+            {
+              "name": "UPGXEnvironmentBlueprintLibrary",
+              "header": "Plugins/PGXEnvironment/Source/PGXEnvironmentRuntime/Public/PGXEnvironmentBlueprintLibrary.h"
+            },
+            {
+              "name": "UPGXEnvironmentTestUtility",
+              "header": "Plugins/PGXEnvironment/Source/PGXEnvironmentRuntime/Public/PGXEnvironmentTestUtility.h"
+            }
+          ]
+        }
+      },
+      "modules": [
+        {
+          "name": "PGXEnvironmentRuntime",
+          "type": "Runtime",
+          "phase": "Default"
+        }
+      ],
+      "dependencies": [
+        "PGXCore"
+      ],
+      "extra_flows": [],
+      "guides": {
+        "en": "docs/plugins/pgxenvironment/README.md",
+        "es": "docs/plugins/pgxenvironment/README.es.md"
+      }
+    },
+    {
+      "name": "PGXTrade",
+      "id": "pgxtrade",
+      "text": {
+        "en": {
+          "purpose": "Offers, reputation, information, promises and transaction records.",
+          "boundary": "Does not transfer external items or currency.",
+          "api": [
+            {
+              "name": "UPGXTradeSubsystem",
+              "header": "Plugins/PGXTrade/Source/PGXTradeRuntime/Public/PGXTradeSubsystem.h"
+            },
+            {
+              "name": "UPGXTradeBlueprintLibrary",
+              "header": "Plugins/PGXTrade/Source/PGXTradeRuntime/Public/PGXTradeBlueprintLibrary.h"
+            },
+            {
+              "name": "UPGXTradeTestUtility",
+              "header": "Plugins/PGXTrade/Source/PGXTradeRuntime/Public/PGXTradeTestUtility.h"
+            }
+          ]
+        },
+        "es": {
+          "purpose": "Ofertas, reputación, promesas y registro de transacciones.",
+          "boundary": "No transfiere objetos ni moneda de sistemas externos.",
+          "api": [
+            {
+              "name": "UPGXTradeSubsystem",
+              "header": "Plugins/PGXTrade/Source/PGXTradeRuntime/Public/PGXTradeSubsystem.h"
+            },
+            {
+              "name": "UPGXTradeBlueprintLibrary",
+              "header": "Plugins/PGXTrade/Source/PGXTradeRuntime/Public/PGXTradeBlueprintLibrary.h"
+            },
+            {
+              "name": "UPGXTradeTestUtility",
+              "header": "Plugins/PGXTrade/Source/PGXTradeRuntime/Public/PGXTradeTestUtility.h"
+            }
+          ]
+        }
+      },
+      "modules": [
+        {
+          "name": "PGXTradeRuntime",
+          "type": "Runtime",
+          "phase": "Default"
+        },
+        {
+          "name": "PGXTradeEditor",
+          "type": "Editor",
+          "phase": "Default"
+        }
+      ],
+      "dependencies": [
+        "PGXCore"
+      ],
+      "extra_flows": [],
+      "guides": {
+        "en": "docs/plugins/pgxtrade/README.md",
+        "es": "docs/plugins/pgxtrade/README.es.md"
+      }
+    },
+    {
+      "name": "PGXVehicles",
+      "id": "pgxvehicles",
+      "text": {
+        "en": {
+          "purpose": "Vehicle registry and claim, park, refuel and repair state operations.",
+          "boundary": "No vehicle physics, driving or world binding.",
+          "api": [
+            {
+              "name": "UPGXVehiclesSubsystem",
+              "header": "Plugins/PGXVehicles/Source/PGXVehiclesRuntime/Public/PGXVehiclesSubsystem.h"
+            }
+          ]
+        },
+        "es": {
+          "purpose": "Registro y estado de vehículos: reclamar, aparcar, repostar y reparar.",
+          "boundary": "No implementa conducción, física ni vinculación con el mundo.",
+          "api": [
+            {
+              "name": "UPGXVehiclesSubsystem",
+              "header": "Plugins/PGXVehicles/Source/PGXVehiclesRuntime/Public/PGXVehiclesSubsystem.h"
+            }
+          ]
+        }
+      },
+      "modules": [
+        {
+          "name": "PGXVehiclesRuntime",
+          "type": "Runtime",
+          "phase": "Default"
+        },
+        {
+          "name": "PGXVehiclesEditor",
+          "type": "Editor",
+          "phase": "Default"
+        }
+      ],
+      "dependencies": [
+        "PGXCore"
+      ],
+      "extra_flows": [],
+      "guides": {
+        "en": "docs/plugins/pgxvehicles/README.md",
+        "es": "docs/plugins/pgxvehicles/README.es.md"
+      }
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "pgxcore",
+      "lang": "es",
+      "title": "Arquitectura de PGXCore",
+      "description": "PGXCore: 5 módulos declarados y 1 dependencia de plugin habilitada en su descriptor. No es un orden de ejecución.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/es/pgxcore.svg",
+      "mmd": "docs/diagrams/es/pgxcore.mmd"
+    },
+    {
+      "id": "pgxcore",
+      "lang": "en",
+      "title": "Architecture of PGXCore",
+      "description": "PGXCore: 5 declared modules and 1 enabled plugin dependency in its descriptor. This is not an execution order.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/en/pgxcore.svg",
+      "mmd": "docs/diagrams/en/pgxcore.mmd"
+    },
+    {
+      "id": "pgxgameflow",
+      "lang": "es",
+      "title": "Arquitectura de PGXGameFlow",
+      "description": "PGXGameFlow: 2 módulos declarados y 1 dependencia de plugin habilitada en su descriptor. No es un orden de ejecución.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/es/pgxgameflow.svg",
+      "mmd": "docs/diagrams/es/pgxgameflow.mmd"
+    },
+    {
+      "id": "pgxgameflow",
+      "lang": "en",
+      "title": "Architecture of PGXGameFlow",
+      "description": "PGXGameFlow: 2 declared modules and 1 enabled plugin dependency in its descriptor. This is not an execution order.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/en/pgxgameflow.svg",
+      "mmd": "docs/diagrams/en/pgxgameflow.mmd"
+    },
+    {
+      "id": "pgxsave",
+      "lang": "es",
+      "title": "Arquitectura de PGXSave",
+      "description": "PGXSave: 2 módulos declarados y 1 dependencia de plugin habilitada en su descriptor. No es un orden de ejecución.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/es/pgxsave.svg",
+      "mmd": "docs/diagrams/es/pgxsave.mmd"
+    },
+    {
+      "id": "pgxsave",
+      "lang": "en",
+      "title": "Architecture of PGXSave",
+      "description": "PGXSave: 2 declared modules and 1 enabled plugin dependency in its descriptor. This is not an execution order.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/en/pgxsave.svg",
+      "mmd": "docs/diagrams/en/pgxsave.mmd"
+    },
+    {
+      "id": "pgxpso",
+      "lang": "es",
+      "title": "Arquitectura de PGXPSO",
+      "description": "PGXPSO: 2 módulos declarados y 1 dependencia de plugin habilitada en su descriptor. No es un orden de ejecución.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/es/pgxpso.svg",
+      "mmd": "docs/diagrams/es/pgxpso.mmd"
+    },
+    {
+      "id": "pgxpso",
+      "lang": "en",
+      "title": "Architecture of PGXPSO",
+      "description": "PGXPSO: 2 declared modules and 1 enabled plugin dependency in its descriptor. This is not an execution order.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/en/pgxpso.svg",
+      "mmd": "docs/diagrams/en/pgxpso.mmd"
+    },
+    {
+      "id": "pgxloading",
+      "lang": "es",
+      "title": "Arquitectura de PGXLoading",
+      "description": "PGXLoading: 2 módulos declarados y 1 dependencia de plugin habilitada en su descriptor. No es un orden de ejecución.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/es/pgxloading.svg",
+      "mmd": "docs/diagrams/es/pgxloading.mmd"
+    },
+    {
+      "id": "pgxloading",
+      "lang": "en",
+      "title": "Architecture of PGXLoading",
+      "description": "PGXLoading: 2 declared modules and 1 enabled plugin dependency in its descriptor. This is not an execution order.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/en/pgxloading.svg",
+      "mmd": "docs/diagrams/en/pgxloading.mmd"
+    },
+    {
+      "id": "pgxmgos",
+      "lang": "es",
+      "title": "Arquitectura de PGXMGOS",
+      "description": "PGXMGOS: 2 módulos declarados y 1 dependencia de plugin habilitada en su descriptor. No es un orden de ejecución.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/es/pgxmgos.svg",
+      "mmd": "docs/diagrams/es/pgxmgos.mmd"
+    },
+    {
+      "id": "pgxmgos",
+      "lang": "en",
+      "title": "Architecture of PGXMGOS",
+      "description": "PGXMGOS: 2 declared modules and 1 enabled plugin dependency in its descriptor. This is not an execution order.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/en/pgxmgos.svg",
+      "mmd": "docs/diagrams/en/pgxmgos.mmd"
+    },
+    {
+      "id": "pgxaudio",
+      "lang": "es",
+      "title": "Arquitectura de PGXAudio",
+      "description": "PGXAudio: 2 módulos declarados y 2 dependencias de plugin habilitadas en su descriptor. No es un orden de ejecución.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/es/pgxaudio.svg",
+      "mmd": "docs/diagrams/es/pgxaudio.mmd"
+    },
+    {
+      "id": "pgxaudio",
+      "lang": "en",
+      "title": "Architecture of PGXAudio",
+      "description": "PGXAudio: 2 declared modules and 2 enabled plugin dependencies in its descriptor. This is not an execution order.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/en/pgxaudio.svg",
+      "mmd": "docs/diagrams/en/pgxaudio.mmd"
+    },
+    {
+      "id": "pgxdocs",
+      "lang": "es",
+      "title": "Arquitectura de PGXDocs",
+      "description": "PGXDocs: 2 módulos declarados y 1 dependencia de plugin habilitada en su descriptor. No es un orden de ejecución.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/es/pgxdocs.svg",
+      "mmd": "docs/diagrams/es/pgxdocs.mmd"
+    },
+    {
+      "id": "pgxdocs",
+      "lang": "en",
+      "title": "Architecture of PGXDocs",
+      "description": "PGXDocs: 2 declared modules and 1 enabled plugin dependency in its descriptor. This is not an execution order.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/en/pgxdocs.svg",
+      "mmd": "docs/diagrams/en/pgxdocs.mmd"
+    },
+    {
+      "id": "pgxversioncontrol",
+      "lang": "es",
+      "title": "Arquitectura de PGXVersionControl",
+      "description": "PGXVersionControl: 1 módulo declarado y 1 dependencia de plugin habilitada en su descriptor. No es un orden de ejecución.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/es/pgxversioncontrol.svg",
+      "mmd": "docs/diagrams/es/pgxversioncontrol.mmd"
+    },
+    {
+      "id": "pgxversioncontrol",
+      "lang": "en",
+      "title": "Architecture of PGXVersionControl",
+      "description": "PGXVersionControl: 1 declared module and 1 enabled plugin dependency in its descriptor. This is not an execution order.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/en/pgxversioncontrol.svg",
+      "mmd": "docs/diagrams/en/pgxversioncontrol.mmd"
+    },
+    {
+      "id": "pgxtutorials",
+      "lang": "es",
+      "title": "Arquitectura de PGXTutorials",
+      "description": "PGXTutorials: 1 módulo declarado y 2 dependencias de plugin habilitadas en su descriptor. No es un orden de ejecución.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/es/pgxtutorials.svg",
+      "mmd": "docs/diagrams/es/pgxtutorials.mmd"
+    },
+    {
+      "id": "pgxtutorials",
+      "lang": "en",
+      "title": "Architecture of PGXTutorials",
+      "description": "PGXTutorials: 1 declared module and 2 enabled plugin dependencies in its descriptor. This is not an execution order.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/en/pgxtutorials.svg",
+      "mmd": "docs/diagrams/en/pgxtutorials.mmd"
+    },
+    {
+      "id": "pgxscaffold",
+      "lang": "es",
+      "title": "Arquitectura de PGXScaffold",
+      "description": "PGXScaffold: 1 módulo declarado y 1 dependencia de plugin habilitada en su descriptor. No es un orden de ejecución.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/es/pgxscaffold.svg",
+      "mmd": "docs/diagrams/es/pgxscaffold.mmd"
+    },
+    {
+      "id": "pgxscaffold",
+      "lang": "en",
+      "title": "Architecture of PGXScaffold",
+      "description": "PGXScaffold: 1 declared module and 1 enabled plugin dependency in its descriptor. This is not an execution order.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/en/pgxscaffold.svg",
+      "mmd": "docs/diagrams/en/pgxscaffold.mmd"
+    },
+    {
+      "id": "pgxeditortools",
+      "lang": "es",
+      "title": "Arquitectura de PGXEditorTools",
+      "description": "PGXEditorTools: 1 módulo declarado y 8 dependencias de plugin habilitadas en su descriptor. No es un orden de ejecución.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/es/pgxeditortools.svg",
+      "mmd": "docs/diagrams/es/pgxeditortools.mmd"
+    },
+    {
+      "id": "pgxeditortools",
+      "lang": "en",
+      "title": "Architecture of PGXEditorTools",
+      "description": "PGXEditorTools: 1 declared module and 8 enabled plugin dependencies in its descriptor. This is not an execution order.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/en/pgxeditortools.svg",
+      "mmd": "docs/diagrams/en/pgxeditortools.mmd"
+    },
+    {
+      "id": "pgxsimharness",
+      "lang": "es",
+      "title": "Arquitectura de PGXSimHarness",
+      "description": "PGXSimHarness: 1 módulo declarado y 21 dependencias de plugin habilitadas en su descriptor. No es un orden de ejecución.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/es/pgxsimharness.svg",
+      "mmd": "docs/diagrams/es/pgxsimharness.mmd"
+    },
+    {
+      "id": "pgxsimharness",
+      "lang": "en",
+      "title": "Architecture of PGXSimHarness",
+      "description": "PGXSimHarness: 1 declared module and 21 enabled plugin dependencies in its descriptor. This is not an execution order.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/en/pgxsimharness.svg",
+      "mmd": "docs/diagrams/en/pgxsimharness.mmd"
+    },
+    {
+      "id": "pgxcamera",
+      "lang": "es",
+      "title": "Arquitectura de PGXCamera",
+      "description": "PGXCamera: 2 módulos declarados y 1 dependencia de plugin habilitada en su descriptor. No es un orden de ejecución.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/es/pgxcamera.svg",
+      "mmd": "docs/diagrams/es/pgxcamera.mmd"
+    },
+    {
+      "id": "pgxcamera",
+      "lang": "en",
+      "title": "Architecture of PGXCamera",
+      "description": "PGXCamera: 2 declared modules and 1 enabled plugin dependency in its descriptor. This is not an execution order.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/en/pgxcamera.svg",
+      "mmd": "docs/diagrams/en/pgxcamera.mmd"
+    },
+    {
+      "id": "pgxui",
+      "lang": "es",
+      "title": "Arquitectura de PGXUI",
+      "description": "PGXUI: 2 módulos declarados y 1 dependencia de plugin habilitada en su descriptor. No es un orden de ejecución.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/es/pgxui.svg",
+      "mmd": "docs/diagrams/es/pgxui.mmd"
+    },
+    {
+      "id": "pgxui",
+      "lang": "en",
+      "title": "Architecture of PGXUI",
+      "description": "PGXUI: 2 declared modules and 1 enabled plugin dependency in its descriptor. This is not an execution order.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/en/pgxui.svg",
+      "mmd": "docs/diagrams/en/pgxui.mmd"
+    },
+    {
+      "id": "pgxinput",
+      "lang": "es",
+      "title": "Arquitectura de PGXInput",
+      "description": "PGXInput: 2 módulos declarados y 2 dependencias de plugin habilitadas en su descriptor. No es un orden de ejecución.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/es/pgxinput.svg",
+      "mmd": "docs/diagrams/es/pgxinput.mmd"
+    },
+    {
+      "id": "pgxinput",
+      "lang": "en",
+      "title": "Architecture of PGXInput",
+      "description": "PGXInput: 2 declared modules and 2 enabled plugin dependencies in its descriptor. This is not an execution order.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/en/pgxinput.svg",
+      "mmd": "docs/diagrams/en/pgxinput.mmd"
+    },
+    {
+      "id": "pgxinteraction",
+      "lang": "es",
+      "title": "Arquitectura de PGXInteraction",
+      "description": "PGXInteraction: 2 módulos declarados y 1 dependencia de plugin habilitada en su descriptor. No es un orden de ejecución.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/es/pgxinteraction.svg",
+      "mmd": "docs/diagrams/es/pgxinteraction.mmd"
+    },
+    {
+      "id": "pgxinteraction",
+      "lang": "en",
+      "title": "Architecture of PGXInteraction",
+      "description": "PGXInteraction: 2 declared modules and 1 enabled plugin dependency in its descriptor. This is not an execution order.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/en/pgxinteraction.svg",
+      "mmd": "docs/diagrams/en/pgxinteraction.mmd"
+    },
+    {
+      "id": "pgxinventory",
+      "lang": "es",
+      "title": "Arquitectura de PGXInventory",
+      "description": "PGXInventory: 2 módulos declarados y 1 dependencia de plugin habilitada en su descriptor. No es un orden de ejecución.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/es/pgxinventory.svg",
+      "mmd": "docs/diagrams/es/pgxinventory.mmd"
+    },
+    {
+      "id": "pgxinventory",
+      "lang": "en",
+      "title": "Architecture of PGXInventory",
+      "description": "PGXInventory: 2 declared modules and 1 enabled plugin dependency in its descriptor. This is not an execution order.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/en/pgxinventory.svg",
+      "mmd": "docs/diagrams/en/pgxinventory.mmd"
+    },
+    {
+      "id": "pgxability",
+      "lang": "es",
+      "title": "Arquitectura de PGXAbility",
+      "description": "PGXAbility: 2 módulos declarados y 2 dependencias de plugin habilitadas en su descriptor. No es un orden de ejecución.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/es/pgxability.svg",
+      "mmd": "docs/diagrams/es/pgxability.mmd"
+    },
+    {
+      "id": "pgxability",
+      "lang": "en",
+      "title": "Architecture of PGXAbility",
+      "description": "PGXAbility: 2 declared modules and 2 enabled plugin dependencies in its descriptor. This is not an execution order.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/en/pgxability.svg",
+      "mmd": "docs/diagrams/en/pgxability.mmd"
+    },
+    {
+      "id": "pgxspawn",
+      "lang": "es",
+      "title": "Arquitectura de PGXSpawn",
+      "description": "PGXSpawn: 2 módulos declarados y 1 dependencia de plugin habilitada en su descriptor. No es un orden de ejecución.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/es/pgxspawn.svg",
+      "mmd": "docs/diagrams/es/pgxspawn.mmd"
+    },
+    {
+      "id": "pgxspawn",
+      "lang": "en",
+      "title": "Architecture of PGXSpawn",
+      "description": "PGXSpawn: 2 declared modules and 1 enabled plugin dependency in its descriptor. This is not an execution order.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/en/pgxspawn.svg",
+      "mmd": "docs/diagrams/en/pgxspawn.mmd"
+    },
+    {
+      "id": "pgxai",
+      "lang": "es",
+      "title": "Arquitectura de PGXAI",
+      "description": "PGXAI: 2 módulos declarados y 1 dependencia de plugin habilitada en su descriptor. No es un orden de ejecución.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/es/pgxai.svg",
+      "mmd": "docs/diagrams/es/pgxai.mmd"
+    },
+    {
+      "id": "pgxai",
+      "lang": "en",
+      "title": "Architecture of PGXAI",
+      "description": "PGXAI: 2 declared modules and 1 enabled plugin dependency in its descriptor. This is not an execution order.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/en/pgxai.svg",
+      "mmd": "docs/diagrams/en/pgxai.mmd"
+    },
+    {
+      "id": "pgxcolony",
+      "lang": "es",
+      "title": "Arquitectura de PGXColony",
+      "description": "PGXColony: 1 módulo declarado y 1 dependencia de plugin habilitada en su descriptor. No es un orden de ejecución.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/es/pgxcolony.svg",
+      "mmd": "docs/diagrams/es/pgxcolony.mmd"
+    },
+    {
+      "id": "pgxcolony",
+      "lang": "en",
+      "title": "Architecture of PGXColony",
+      "description": "PGXColony: 1 declared module and 1 enabled plugin dependency in its descriptor. This is not an execution order.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/en/pgxcolony.svg",
+      "mmd": "docs/diagrams/en/pgxcolony.mmd"
+    },
+    {
+      "id": "pgxcrafting",
+      "lang": "es",
+      "title": "Arquitectura de PGXCrafting",
+      "description": "PGXCrafting: 2 módulos declarados y 1 dependencia de plugin habilitada en su descriptor. No es un orden de ejecución.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/es/pgxcrafting.svg",
+      "mmd": "docs/diagrams/es/pgxcrafting.mmd"
+    },
+    {
+      "id": "pgxcrafting",
+      "lang": "en",
+      "title": "Architecture of PGXCrafting",
+      "description": "PGXCrafting: 2 declared modules and 1 enabled plugin dependency in its descriptor. This is not an execution order.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/en/pgxcrafting.svg",
+      "mmd": "docs/diagrams/en/pgxcrafting.mmd"
+    },
+    {
+      "id": "pgxenvironment",
+      "lang": "es",
+      "title": "Arquitectura de PGXEnvironment",
+      "description": "PGXEnvironment: 1 módulo declarado y 1 dependencia de plugin habilitada en su descriptor. No es un orden de ejecución.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/es/pgxenvironment.svg",
+      "mmd": "docs/diagrams/es/pgxenvironment.mmd"
+    },
+    {
+      "id": "pgxenvironment",
+      "lang": "en",
+      "title": "Architecture of PGXEnvironment",
+      "description": "PGXEnvironment: 1 declared module and 1 enabled plugin dependency in its descriptor. This is not an execution order.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/en/pgxenvironment.svg",
+      "mmd": "docs/diagrams/en/pgxenvironment.mmd"
+    },
+    {
+      "id": "pgxtrade",
+      "lang": "es",
+      "title": "Arquitectura de PGXTrade",
+      "description": "PGXTrade: 2 módulos declarados y 1 dependencia de plugin habilitada en su descriptor. No es un orden de ejecución.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/es/pgxtrade.svg",
+      "mmd": "docs/diagrams/es/pgxtrade.mmd"
+    },
+    {
+      "id": "pgxtrade",
+      "lang": "en",
+      "title": "Architecture of PGXTrade",
+      "description": "PGXTrade: 2 declared modules and 1 enabled plugin dependency in its descriptor. This is not an execution order.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/en/pgxtrade.svg",
+      "mmd": "docs/diagrams/en/pgxtrade.mmd"
+    },
+    {
+      "id": "pgxvehicles",
+      "lang": "es",
+      "title": "Arquitectura de PGXVehicles",
+      "description": "PGXVehicles: 2 módulos declarados y 1 dependencia de plugin habilitada en su descriptor. No es un orden de ejecución.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/es/pgxvehicles.svg",
+      "mmd": "docs/diagrams/es/pgxvehicles.mmd"
+    },
+    {
+      "id": "pgxvehicles",
+      "lang": "en",
+      "title": "Architecture of PGXVehicles",
+      "description": "PGXVehicles: 2 declared modules and 1 enabled plugin dependency in its descriptor. This is not an execution order.",
+      "category": "descriptor",
+      "svg": "docs/diagrams/en/pgxvehicles.svg",
+      "mmd": "docs/diagrams/en/pgxvehicles.mmd"
+    },
+    {
+      "id": "gameflow-reglas",
+      "lang": "es",
+      "title": "GameFlow: ¿la regla deja pasar el destino?",
+      "description": "Se comprueba la regla del estado de origen. Sin regla, este filtro permite; una lista activa o un veto pueden rechazar. Pasar este filtro no garantiza aplicar el cambio.",
+      "category": "flujo-verificado",
+      "svg": "docs/diagrams/es/gameflow-reglas.svg",
+      "mmd": "docs/diagrams/es/gameflow-reglas.mmd"
+    },
+    {
+      "id": "gameflow-reglas",
+      "lang": "en",
+      "title": "GameFlow: do the rules allow this destination?",
+      "description": "The rule is looked up for the source state. With no rule, this check passes. A configured allowlist or a matching veto can reject the transition. Passing does not guarantee application.",
+      "category": "flujo-verificado",
+      "svg": "docs/diagrams/en/gameflow-reglas.svg",
+      "mmd": "docs/diagrams/en/gameflow-reglas.mmd"
+    },
+    {
+      "id": "save-memoria-persistencia",
+      "lang": "es",
+      "title": "PGX Save: escribir un valor no es guardar la partida",
+      "description": "La demo cambia un dato del dominio en memoria. Una operación explícita de contexto y slot pide a PGXSave que lo guarde mediante su proveedor. Tras reabrir, solo se lee el contador si se cargó la partida y hay un dominio válido.",
+      "category": "flujo-verificado",
+      "svg": "docs/diagrams/es/save-memoria-persistencia.svg",
+      "mmd": "docs/diagrams/es/save-memoria-persistencia.mmd"
+    },
+    {
+      "id": "save-memoria-persistencia",
+      "lang": "en",
+      "title": "PGX Save: changing a value is not saving a game",
+      "description": "The demo updates a value in memory. An explicit context and slot operation asks PGXSave to persist it through a provider. On reopening, the counter is read only after loading a usable save and domain.",
+      "category": "flujo-verificado",
+      "svg": "docs/diagrams/en/save-memoria-persistencia.svg",
+      "mmd": "docs/diagrams/en/save-memoria-persistencia.mmd"
+    },
+    {
+      "id": "demo-contador",
+      "lang": "es",
+      "title": "Demo: ¿cuándo cuenta una interacción?",
+      "description": "La demo elige el próximo número; GameFlow valida el estado y Save persiste los datos. Solo se confirma el contador si guardar devuelve éxito. Ante un error se restaura el valor previo y, cuando procede, se solicita volver al estado anterior.",
+      "category": "flujo-verificado",
+      "svg": "docs/diagrams/es/demo-contador.svg",
+      "mmd": "docs/diagrams/es/demo-contador.mmd"
+    },
+    {
+      "id": "demo-contador",
+      "lang": "en",
+      "title": "Demo: when does an interaction count?",
+      "description": "The demo chooses the next number, GameFlow validates the state and Save persists the data. The counter is confirmed only when saving succeeds. On failure it restores the prior value and requests the previous state when applicable.",
+      "category": "flujo-verificado",
+      "svg": "docs/diagrams/en/demo-contador.svg",
+      "mmd": "docs/diagrams/en/demo-contador.mmd"
+    }
+  ]
+}
