@@ -34,7 +34,11 @@ Una sola entrega de fuentes para UE 5.6.1, 5.7.4 y 5.8.4. Las demos ejecutables 
 
 **Win64 demos on Windows without Unreal.** Three private candidate ZIPs were built. UE 5.6.1 (three fresh systems) and 5.7.4 (one) requested the Microsoft Visual C++ 2015–2022 Redistributable (x64) before the game started. A launch after installing that prerequisite has not yet been verified. UE 5.8.4 started without running an installer and opened its three packaged data files (PAK, UTOC and UCAS). This was a headless test, not a graphics or input test.
 
+**What comes with each candidate ZIP.** The README now gives the startup result for that engine patch. The package includes the producer notices for Noto, Roboto and the matching oneTBB version. The packaging change leaves the verified game files unchanged; it does not announce a public download.
+
 **Demos Win64 en Windows sin Unreal.** Se prepararon tres ZIP candidatos en privado. UE 5.6.1 (tres sistemas limpios) y 5.7.4 (uno) pidieron el redistribuible Microsoft Visual C++ 2015–2022 (x64) antes de abrir el juego. Aún no se ha comprobado el arranque tras instalarlo. UE 5.8.4 arrancó sin ejecutar ningún instalador y abrió sus tres archivos de datos (PAK, UTOC y UCAS). Fue una prueba sin ventana, no de gráficos ni de controles.
+
+**Qué incluye cada ZIP candidato.** El README indica el resultado de arranque de ese parche. El paquete incorpora los avisos del proveedor de Noto, Roboto y la versión de oneTBB correspondiente. Los archivos de juego verificados no cambian; esto no anuncia una descarga pública.
 
 ## Published
 
