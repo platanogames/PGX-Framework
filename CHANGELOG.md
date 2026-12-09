@@ -4,7 +4,7 @@ This root index tracks the version catalog. Detailed notes remain inside each ve
 
 ## Unreleased / En desarrollo
 
-**Development update · Avance de desarrollo · 2026-12-08.** The candidate has completed Windows validation; it is not a new download. La candidata está verificada en Windows; estos cambios **no** forman parte del ZIP publicado de `v0.1.1`.
+**Development update · Avance de desarrollo · 2026-12-09.** The Win64 builds and automated tests below cover the release candidate, not the public `v0.1.1` ZIP. Las pruebas de arranque en Windows sin Unreal se detallan por parche en la sección v0.2.0.
 
 ### Avances de desarrollo
 
@@ -14,7 +14,7 @@ This root index tracks the version catalog. Detailed notes remain inside each ve
 - **Sistemas reutilizables.** Se ha afinado la resolución de subsistemas configurados, la coordinación de carga y estados, los intercambios de inventario y la selección de objetivos en coordenadas grandes. Crafting incorpora una biblioteca para Blueprints.
 - **Distribución.** Se comprueba la procedencia del mapa y sus seis recursos. La exportación conserva sus binarios e incluye en el `NOTICE` público la nota sobre la modificación local de MD4C.
 
-**Verificación de esta candidata (Win64):** los 26 plugins públicos compilaron en Editor y Shipping en UE **5.6.1, 5.7.4 y 5.8.4**. Pasaron 421/421 pruebas públicas en cada motor, con avisos y sin fallos ni omisiones. Un segundo proceso del Editor leyó el contador antes de incrementarlo; la partida de control se mantuvo intacta. Las tres demos Shipping se empaquetaron y arrancaron sin ventana; no se comprobaron imagen ni controles interactivos en los paquetes. En la candidata con los diagramas pasaron 93/93 pruebas de scripts y se verificó la exportación pública de 1.624 archivos.
+**Verificación de esta candidata (Win64):** los 26 plugins públicos compilaron en Editor y Shipping en UE **5.6.1, 5.7.4 y 5.8.4**. Pasaron 421/421 pruebas públicas en cada motor, con avisos y sin fallos ni omisiones. Un segundo proceso del Editor leyó el contador antes de incrementarlo; la partida de control se mantuvo intacta. En el entorno de compilación, las tres demos Shipping se empaquetaron y arrancaron sin ventana. Consulta por separado las pruebas en Windows sin Unreal que se detallan más abajo; no se comprobaron imagen ni controles interactivos. En la candidata con los diagramas pasaron 93/93 pruebas de scripts y se verificó la exportación pública de 1.624 archivos.
 
 ### Development updates
 
@@ -24,7 +24,7 @@ This root index tracks the version catalog. Detailed notes remain inside each ve
 - **Reusable systems.** Changes cover configured subsystem resolution, coordination between loading and game flow, inventory exchanges, and target selection at large world coordinates. Crafting gains a Blueprint library.
 - **Distribution.** The sample map and its six configuration assets have provenance checks. The export preserves the binary assets and includes the note about the local MD4C change in the public `NOTICE`.
 
-**Verification of this candidate (Win64):** the 26 public plugins built for Editor and Shipping on UE **5.6.1, 5.7.4 and 5.8.4**. All 421 public automation tests passed on each engine, with warnings but no failures or skipped tests. A second editor process read the saved counter before incrementing it; the control save was unchanged. All three Shipping demos were packaged and started headlessly. Visual rendering and player controls in the packages were not tested. On the candidate with integrated diagrams all 93 script tests passed; the 1,624-file public export was verified.
+**Verification of this candidate (Win64):** the 26 public plugins built for Editor and Shipping on UE **5.6.1, 5.7.4 and 5.8.4**. All 421 public automation tests passed on each engine, with warnings but no failures or skipped tests. A second editor process read the saved counter before incrementing it; the control save was unchanged. All three Shipping demos were packaged and started headlessly on the build system. See the separate clean-Windows results below. Visual rendering and player controls were not tested. On the candidate with integrated diagrams all 93 script tests passed; the 1,624-file public export was verified.
 
 ## v0.2.0 Development Preview — prepared / preparada
 
@@ -32,9 +32,9 @@ One source release, three exact engine patches. One source package covers all th
 
 Una sola entrega de fuentes para UE 5.6.1, 5.7.4 y 5.8.4. Las demos ejecutables son descargas separadas: no se anuncian antes de comprobarlas en la publicación. [Notas completas en español](versions/pgx-v0.2.0/ue-5.7.4/docs/releasing/v0.2.0.es.md).
 
-**Windows demo prerequisite / Requisito de la demo Windows (UE 5.6.1).** On three clean Windows installations the candidate launcher requested the Microsoft Visual C++ 2015–2022 Redistributable (x64); the Shipping process did not start without it. The prepared x64 installer is signed by Microsoft. This is not a new public download or an Unreal Editor installation.
+**Win64 demos on Windows without Unreal.** Three private candidate ZIPs were built. UE 5.6.1 (three fresh systems) and 5.7.4 (one) requested the Microsoft Visual C++ 2015–2022 Redistributable (x64) before the game started. A launch after installing that prerequisite has not yet been verified. UE 5.8.4 started without running an installer and opened its three packaged data files (PAK, UTOC and UCAS). This was a headless test, not a graphics or input test.
 
-En tres Windows limpios, el lanzador de la candidata pidió el redistribuible Visual C++ x64; el juego no arrancó sin él. El instalador x64 preparado es el oficial de Microsoft. El arranque tras instalarlo no se da por verificado y v0.1.1 sigue siendo la descarga pública comprobada.
+**Demos Win64 en Windows sin Unreal.** Se prepararon tres ZIP candidatos en privado. UE 5.6.1 (tres sistemas limpios) y 5.7.4 (uno) pidieron el redistribuible Microsoft Visual C++ 2015–2022 (x64) antes de abrir el juego. Aún no se ha comprobado el arranque tras instalarlo. UE 5.8.4 arrancó sin ejecutar ningún instalador y abrió sus tres archivos de datos (PAK, UTOC y UCAS). Fue una prueba sin ventana, no de gráficos ni de controles.
 
 ## Published
 
