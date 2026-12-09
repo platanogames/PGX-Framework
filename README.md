@@ -20,7 +20,7 @@ These are reference guides. To reproduce a release, use the guide copies inside 
 
 One source download for C++ and Blueprints. The Win64 demos for running the sample will be published separately. Choose your exact Unreal Engine patch: [5.6.1](versions/pgx-v0.2.0/ue-5.6.1/README.md) · [5.7.4](versions/pgx-v0.2.0/ue-5.7.4/README.md) · [5.8.4](versions/pgx-v0.2.0/ue-5.8.4/README.md).
 
-[Source ZIP](https://github.com/platanogames/PGX-Framework/releases/download/v0.2.0/PGX-Framework-v0.2.0-Sources.zip) · The Win64 demos will be published separately once their checks are complete.
+[Source ZIP](https://github.com/platanogames/PGX-Framework/releases/download/v0.2.0/PGX-Framework-v0.2.0-Sources.zip) · We are preparing a usable demo with everything new in v0.2.0, which we will publish together with the harness so you can try it out. The full [changelog](CHANGELOG.md), with all improvements and fixes, is already published.
 
 The 26 public plugins built for Windows Editor and Shipping on all three patches; 421/421 public tests passed per patch. Graphics, player input and other platforms were not certified.
 

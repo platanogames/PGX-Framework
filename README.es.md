@@ -20,7 +20,7 @@ Son guías de referencia. Para reproducir una versión, usa la copia de las guí
 
 Una entrega de fuentes para desarrollar con C++ y Blueprints. Las demos Win64 para ejecutar el ejemplo se publicarán aparte. Selecciona tu parche exacto de Unreal Engine: [5.6.1](versions/pgx-v0.2.0/ue-5.6.1/README.es.md) · [5.7.4](versions/pgx-v0.2.0/ue-5.7.4/README.es.md) · [5.8.4](versions/pgx-v0.2.0/ue-5.8.4/README.es.md).
 
-[ZIP de fuentes](https://github.com/platanogames/PGX-Framework/releases/download/v0.2.0/PGX-Framework-v0.2.0-Sources.zip) · Las demos Win64 se publicarán aparte cuando terminen sus comprobaciones.
+[ZIP de fuentes](https://github.com/platanogames/PGX-Framework/releases/download/v0.2.0/PGX-Framework-v0.2.0-Sources.zip) · Estamos preparando una demo usable con todo lo nuevo de v0.2.0, que publicaremos junto con el harness para que puedas probarlo. El [changelog completo](CHANGELOG.md), con todas las mejoras y los arreglos, ya está publicado.
 
 Los 26 plugins públicos compilaron para Windows Editor y Shipping en los tres parches; pasaron 421/421 pruebas públicas por parche. No se certifican gráficos, controles ni otras plataformas.
 

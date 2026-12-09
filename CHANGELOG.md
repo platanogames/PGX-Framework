@@ -28,9 +28,9 @@ This root index tracks the version catalog. Detailed notes remain inside each ve
 
 ## v0.2.0 Development Preview — 2026-12-09
 
-One source package for UE 5.6.1, 5.7.4 and 5.8.4. [Source ZIP](https://github.com/platanogames/PGX-Framework/releases/download/v0.2.0/PGX-Framework-v0.2.0-Sources.zip) · The Win64 demos will be published separately once their checks are complete. [Full notes](versions/pgx-v0.2.0/ue-5.7.4/docs/releasing/v0.2.0.md).
+One source package for UE 5.6.1, 5.7.4 and 5.8.4. [Source ZIP](https://github.com/platanogames/PGX-Framework/releases/download/v0.2.0/PGX-Framework-v0.2.0-Sources.zip) · We are preparing a usable demo with everything new in v0.2.0, which we will publish together with the harness so you can try it out. This changelog already lists all improvements and fixes. [Full notes](versions/pgx-v0.2.0/ue-5.7.4/docs/releasing/v0.2.0.md).
 
-Una entrega de fuentes para los tres parches de Unreal. [ZIP de fuentes](https://github.com/platanogames/PGX-Framework/releases/download/v0.2.0/PGX-Framework-v0.2.0-Sources.zip) · Las demos Win64 se publicarán aparte cuando terminen sus comprobaciones. [Notas completas](versions/pgx-v0.2.0/ue-5.7.4/docs/releasing/v0.2.0.es.md).
+Una entrega de fuentes para los tres parches de Unreal. [ZIP de fuentes](https://github.com/platanogames/PGX-Framework/releases/download/v0.2.0/PGX-Framework-v0.2.0-Sources.zip) · Estamos preparando una demo usable con todo lo nuevo de v0.2.0, que publicaremos junto con el harness para que puedas probarlo. Este changelog ya recoge todas las mejoras y los arreglos. [Notas completas](versions/pgx-v0.2.0/ue-5.7.4/docs/releasing/v0.2.0.es.md).
 
 **Win64 demos on Windows without Unreal.** Three private candidate ZIPs were built. UE 5.6.1 (three fresh systems) and 5.7.4 (one) requested the Microsoft Visual C++ 2015–2022 Redistributable (x64) before the game started. A launch after installing that prerequisite has not yet been verified. UE 5.8.4 started without running an installer and opened its three packaged data files (PAK, UTOC and UCAS). This was a headless test, not a graphics or input test.
 
