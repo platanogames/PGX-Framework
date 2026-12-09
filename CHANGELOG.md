@@ -32,6 +32,10 @@ One source release, three exact engine patches. One source package covers all th
 
 Una sola entrega de fuentes para UE 5.6.1, 5.7.4 y 5.8.4. Las demos ejecutables son descargas separadas: no se anuncian antes de comprobarlas en la publicación. [Notas completas en español](versions/pgx-v0.2.0/ue-5.7.4/docs/releasing/v0.2.0.es.md).
 
+**Windows demo prerequisite / Requisito de la demo Windows (UE 5.6.1).** On three clean Windows installations the candidate launcher requested the Microsoft Visual C++ 2015–2022 Redistributable (x64); the Shipping process did not start without it. The prepared x64 installer is signed by Microsoft. This is not a new public download or an Unreal Editor installation.
+
+En tres Windows limpios, el lanzador de la candidata pidió el redistribuible Visual C++ x64; el juego no arrancó sin él. El instalador x64 preparado es el oficial de Microsoft. El arranque tras instalarlo no se da por verificado y v0.1.1 sigue siendo la descarga pública comprobada.
+
 ## Published
 
 ### [`v0.1.1`](versions/pgx-v0.1.1/ue-5.7.4/CHANGELOG.md) — 2026-08-10
