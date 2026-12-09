@@ -1,0 +1,33 @@
+{
+  "canonical_path": "versions/pgx-v0.2.0/ue-5.7.4",
+  "compiled_downloads": [],
+  "engine": {
+    "precision": "patch",
+    "version": "5.7.4"
+  },
+  "framework_version": "0.2.0",
+  "publication_status": "candidate",
+  "remote_publication_verified": false,
+  "snapshot_source_tree_sha256": "a88e018bb7e232388e02c20c75bb06355c108e6cfb577a40cded585ddb4fe693",
+  "source_archive": {
+    "bytes": 2895173,
+    "hash_algorithm": "sha256",
+    "name": "PGX-Framework-v0.2.0-Sources.zip",
+    "payload_files": 1627,
+    "remote_attached": false,
+    "sha256": "b1426132743f57a2679d6847eff61c8d652c4b4d3de25910a8868f30e0d4c98d"
+  },
+  "stage": "Development Preview",
+  "tag_intended": "v0.2.0",
+  "validation": {
+    "editor_and_shipping_runtime_built": true,
+    "interactive_input_certified": false,
+    "modules": 48,
+    "packaged_runtime_smoke": "headless on validation artifacts",
+    "platform": "Windows Win64",
+    "public_automation_passed": 421,
+    "public_automation_total": 421,
+    "public_plugins": 26,
+    "visible_rendering_certified": false
+  }
+}
