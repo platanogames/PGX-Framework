@@ -1,0 +1,10 @@
+flowchart TD
+  accTitle: GameFlow: ¿la regla deja pasar el destino?
+  accDescr: Se comprueba la regla del estado de origen. Sin regla, este filtro permite; una lista activa o un veto pueden rechazar. Pasar este filtro no garantiza aplicar el cambio.
+  A["Estado de origen y destino"] --> B{"¿Hay regla para ese origen?"}
+  B -->|No| OK["Pasa el filtro de reglas"]
+  B -->|Sí| C{"¿Lista de permitidos vacía o destino en una rama permitida?"}
+  C -->|No| NO["Rechazo de la transición"]
+  C -->|Sí| D{"¿Algún veto coincide con el destino?"}
+  D -->|Sí| NO
+  D -->|No| OK

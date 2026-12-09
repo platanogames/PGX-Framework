@@ -1,0 +1,10 @@
+flowchart LR
+  accTitle: Architecture of PGXPSO
+  accDescr: PGXPSO: 2 declared modules and 1 enabled plugin dependency in its descriptor. This is not an execution order.
+  P["PGXPSO"]
+  M0["PGXPSORuntime"]
+  P -->|Runtime| M0
+  M1["PGXPSOEditor"]
+  P -->|Editor| M1
+  D0["PGXCore"]
+  P -. requires .-> D0

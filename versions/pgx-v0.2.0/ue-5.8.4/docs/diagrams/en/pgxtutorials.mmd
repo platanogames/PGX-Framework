@@ -1,0 +1,10 @@
+flowchart LR
+  accTitle: Architecture of PGXTutorials
+  accDescr: PGXTutorials: 1 declared module and 2 enabled plugin dependencies in its descriptor. This is not an execution order.
+  P["PGXTutorials"]
+  M0["PGXTutorialsEditor"]
+  P -->|Editor| M0
+  D0["PGXCore"]
+  P -. requires .-> D0
+  D1["EditorScriptingUtilities"]
+  P -. requires .-> D1

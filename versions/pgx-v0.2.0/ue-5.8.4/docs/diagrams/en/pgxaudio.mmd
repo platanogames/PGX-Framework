@@ -1,0 +1,12 @@
+flowchart LR
+  accTitle: Architecture of PGXAudio
+  accDescr: PGXAudio: 2 declared modules and 2 enabled plugin dependencies in its descriptor. This is not an execution order.
+  P["PGXAudio"]
+  M0["PGXAudioRuntime"]
+  P -->|Runtime| M0
+  M1["PGXAudioEditor"]
+  P -->|Editor| M1
+  D0["PGXCore"]
+  P -. requires .-> D0
+  D1["AudioModulation"]
+  P -. requires .-> D1

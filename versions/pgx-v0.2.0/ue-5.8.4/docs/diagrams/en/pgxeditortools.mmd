@@ -1,0 +1,22 @@
+flowchart LR
+  accTitle: Architecture of PGXEditorTools
+  accDescr: PGXEditorTools: 1 declared module and 8 enabled plugin dependencies in its descriptor. This is not an execution order.
+  P["PGXEditorTools"]
+  M0["PGXEditorToolsEditor"]
+  P -->|Editor| M0
+  D0["PGXCore"]
+  P -. requires .-> D0
+  D1["PGXVersionControl"]
+  P -. requires .-> D1
+  D2["PGXGameFlow"]
+  P -. requires .-> D2
+  D3["PGXSave"]
+  P -. requires .-> D3
+  D4["PGXPSO"]
+  P -. requires .-> D4
+  D5["PGXLoading"]
+  P -. requires .-> D5
+  D6["PGXMGOS"]
+  P -. requires .-> D6
+  D7["PGXAudio"]
+  P -. requires .-> D7

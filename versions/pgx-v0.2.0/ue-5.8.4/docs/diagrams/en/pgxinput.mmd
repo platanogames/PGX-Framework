@@ -1,0 +1,12 @@
+flowchart LR
+  accTitle: Architecture of PGXInput
+  accDescr: PGXInput: 2 declared modules and 2 enabled plugin dependencies in its descriptor. This is not an execution order.
+  P["PGXInput"]
+  M0["PGXInputRuntime"]
+  P -->|Runtime| M0
+  M1["PGXInputEditor"]
+  P -->|Editor| M1
+  D0["PGXCore"]
+  P -. requires .-> D0
+  D1["EnhancedInput"]
+  P -. requires .-> D1
