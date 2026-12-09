@@ -7,33 +7,38 @@
 
 PGX reúne sistemas y herramientas de Unreal bajo un flujo común de configuración, extensión y diagnóstico. Usas C++ y Blueprints sobre los mismos DataAssets, con el estado de los subsistemas visible desde el editor.
 
-**Pruébalo:** abre [`Samples/PGXDemo`](versions/pgx-v0.1.1/ue-5.7.4/Samples/PGXDemo/) — pulsa E, cambia el estado, guarda un contador, reinicia, léelo de vuelta.
+**Pruébalo:** abre [`Samples/PGXDemo`](versions/pgx-v0.2.0/ue-5.7.4/Samples/PGXDemo/) — pulsa E, cambia el estado, guarda un contador, reinicia, léelo de vuelta.
 [English](README.md) | Español
 
 ## Guías de desarrollo con diagramas
 
 [26 guías de plugins en español](development-reference/docs/plugins/catalog.es.md) · [English](development-reference/docs/plugins/catalog.md) · [Wiki en español](https://platanogames.github.io/PGXFramework/es/wiki/index.html#plugin-guides).
 
-Son las guías de la candidata de desarrollo, no otra versión descargable. Cada ficha integra el diagrama de módulos y dependencias, su fuente Mermaid y los límites del plugin. Para una versión publicada, usa la documentación de su instantánea.
+Son guías de referencia. Para reproducir una versión, usa la copia de las guías de su instantánea. Cada ficha integra el diagrama de módulos y dependencias, su fuente Mermaid y los límites del plugin. Para una versión publicada, usa la documentación de su instantánea.
 
-## PGX v0.2.0 Development Preview: candidata
+## PGX v0.2.0 Development Preview
 
-Una sola versión de PGX, tres instantáneas de **fuentes** para Windows: [5.6.1](versions/pgx-v0.2.0/ue-5.6.1/README.es.md) · [5.7.4](versions/pgx-v0.2.0/ue-5.7.4/README.es.md) · [5.8.4](versions/pgx-v0.2.0/ue-5.8.4/README.es.md). [Changelog de la candidata](versions/pgx-v0.2.0/ue-5.7.4/docs/releasing/v0.2.0.es.md). El ZIP de fuentes no es una demo compilada ni un instalador de Unreal. La candidata no figura como publicada; las descargas anteriores permanecen intactas.
+Una entrega de fuentes para desarrollar con C++ y Blueprints. Las demos Win64 para ejecutar el ejemplo se publicarán aparte. Selecciona tu parche exacto de Unreal Engine: [5.6.1](versions/pgx-v0.2.0/ue-5.6.1/README.es.md) · [5.7.4](versions/pgx-v0.2.0/ue-5.7.4/README.es.md) · [5.8.4](versions/pgx-v0.2.0/ue-5.8.4/README.es.md).
+
+[ZIP de fuentes](https://github.com/platanogames/PGX-Framework/releases/download/v0.2.0/PGX-Framework-v0.2.0-Sources.zip) · Las demos Win64 se publicarán aparte cuando terminen sus comprobaciones.
+
+Los 26 plugins públicos compilaron para Windows Editor y Shipping en los tres parches; pasaron 421/421 pruebas públicas por parche. No se certifican gráficos, controles ni otras plataformas.
 
 ## Versiones
 
 | Versión | Estado | Unreal Engine | Instantánea |
 |---|---|---|---|
+| [`v0.2.0`](versions/pgx-v0.2.0/ue-5.7.4/README.es.md) | Publicada · Development Preview | 5.6.1 · 5.7.4 · 5.8.4 | [Descargas](https://github.com/platanogames/PGX-Framework/releases/tag/v0.2.0) |
 | [`v0.1.1`](versions/pgx-v0.1.1/ue-5.7.4/README.es.md) | **Publicada** | 5.7.4 | [Plugins](versions/pgx-v0.1.1/ue-5.7.4/Plugins/) · [Documentación](versions/pgx-v0.1.1/ue-5.7.4/docs/) · [PGXDemo](versions/pgx-v0.1.1/ue-5.7.4/Samples/PGXDemo/) |
 | [`v0.1.0`](versions/pgx-v0.1.0/ue-5.6/README.es.md) | Publicada | 5.6 | [Plugins](versions/pgx-v0.1.0/ue-5.6/Plugins/) · [Documentación](versions/pgx-v0.1.0/ue-5.6/docs/) |
 
 PGX publicó `v0.1.1` como versión preliminar en GitHub el 10 de agosto de 2026. La publicación incluye el [archivo específico de la versión](https://github.com/platanogames/PGX-Framework/releases/tag/v0.1.1).
 
-Los metadatos del catálogo legibles por herramientas están en [`RELEASES.json`](RELEASES.json). Cada versión también contiene su propio `RELEASE.json` y un fichero [`SHA256SUMS`](versions/pgx-v0.1.1/ue-5.7.4/SHA256SUMS).
+Los metadatos del catálogo legibles por herramientas están en [`RELEASES.json`](RELEASES.json). Cada versión también contiene su propio `RELEASE.json` y un fichero [`SHA256SUMS`](versions/pgx-v0.2.0/ue-5.7.4/SHA256SUMS).
 
 Consulta la [matriz de compatibilidad](COMPATIBILITY.md) para ver las rutas canónicas y la precisión registrada de cada límite de Unreal Engine.
 
-## Instantánea actual: `v0.1.1`
+## Verificación histórica: `v0.1.1`
 
 La instantánea publicada contiene **26 plugins**, su código y documentación públicos y un proyecto de demostración listo para abrir con Unreal Engine 5.7.4.
 

@@ -2,7 +2,7 @@
 
 This root index tracks the version catalog. Detailed notes remain inside each version snapshot.
 
-## Unreleased / En desarrollo
+## Development history leading up to v0.2.0 / Desarrollo previo a v0.2.0
 
 **Development update · Avance de desarrollo · 2026-12-09.** The Win64 builds and automated tests below cover the release candidate, not the public `v0.1.1` ZIP. Las pruebas de arranque en Windows sin Unreal se detallan por parche en la sección v0.2.0.
 
@@ -26,11 +26,11 @@ This root index tracks the version catalog. Detailed notes remain inside each ve
 
 **Verification of this candidate (Win64):** the 26 public plugins built for Editor and Shipping on UE **5.6.1, 5.7.4 and 5.8.4**. All 421 public automation tests passed on each engine, with warnings but no failures or skipped tests. A second editor process read the saved counter before incrementing it; the control save was unchanged. All three Shipping demos were packaged and started headlessly on the build system. See the separate clean-Windows results below. Visual rendering and player controls were not tested. On the candidate with integrated diagrams all 93 script tests passed; the 1,624-file public export was verified.
 
-## v0.2.0 Development Preview — prepared / preparada
+## v0.2.0 Development Preview — 2026-12-09
 
-One source release, three exact engine patches. One source package covers all three; a runnable demo is a separate artifact and is not listed until verified on the GitHub Release. **95/95** release-tool tests passed; the sanitized export contains **1,627** files. [Full notes](versions/pgx-v0.2.0/ue-5.7.4/docs/releasing/v0.2.0.md).
+One source package for UE 5.6.1, 5.7.4 and 5.8.4. [Source ZIP](https://github.com/platanogames/PGX-Framework/releases/download/v0.2.0/PGX-Framework-v0.2.0-Sources.zip) · The Win64 demos will be published separately once their checks are complete. [Full notes](versions/pgx-v0.2.0/ue-5.7.4/docs/releasing/v0.2.0.md).
 
-Una sola entrega de fuentes para UE 5.6.1, 5.7.4 y 5.8.4. Las demos ejecutables son descargas separadas: no se anuncian antes de comprobarlas en la publicación. [Notas completas en español](versions/pgx-v0.2.0/ue-5.7.4/docs/releasing/v0.2.0.es.md).
+Una entrega de fuentes para los tres parches de Unreal. [ZIP de fuentes](https://github.com/platanogames/PGX-Framework/releases/download/v0.2.0/PGX-Framework-v0.2.0-Sources.zip) · Las demos Win64 se publicarán aparte cuando terminen sus comprobaciones. [Notas completas](versions/pgx-v0.2.0/ue-5.7.4/docs/releasing/v0.2.0.es.md).
 
 **Win64 demos on Windows without Unreal.** Three private candidate ZIPs were built. UE 5.6.1 (three fresh systems) and 5.7.4 (one) requested the Microsoft Visual C++ 2015–2022 Redistributable (x64) before the game started. A launch after installing that prerequisite has not yet been verified. UE 5.8.4 started without running an installer and opened its three packaged data files (PAK, UTOC and UCAS). This was a headless test, not a graphics or input test.
 

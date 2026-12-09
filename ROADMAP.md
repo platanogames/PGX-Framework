@@ -2,7 +2,11 @@
 
 PGX evolves through versioned Development Preview snapshots. Dates and scope remain provisional until a release passes its export, sanitation, build, automation, documentation, provenance, metadata, and publication gates.
 
-## Published release `v0.1.1`
+## v0.2.0 Development Preview
+
+Windows Editor and Shipping builds were verified on UE 5.6.1, 5.7.4 and 5.8.4. The sources include plugin guides, Mermaid diagrams and AI-assisted development examples. Verse remains exploratory; there is no public Verse support or release date.
+
+## Historical release `v0.1.1`
 
 Completed:
 

@@ -5,7 +5,7 @@
 - Read the [repository overview](README.md) and select the exact version you are using.
 - Confirm its Unreal Engine boundary in the [compatibility matrix](COMPATIBILITY.md).
 - Review the version-specific README, verification boundary, and [known issues index](KNOWN_ISSUES.md).
-- For the current published snapshot, start with the [`PGX v0.1.1 · Unreal Engine 5.7.4` quickstart](versions/pgx-v0.1.1/ue-5.7.4/docs/getting-started/quickstart.md).
+- For v0.2.0, select your patch in [the compatibility matrix](COMPATIBILITY.md), then start with the [source quickstart](versions/pgx-v0.2.0/ue-5.7.4/docs/getting-started/quickstart.md). A runnable Win64 demo is not a binary plugin SDK.
 - Search existing GitHub issues before opening a new question.
 
 ## Good support requests

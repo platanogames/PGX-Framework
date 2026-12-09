@@ -1,48 +1,69 @@
 {
   "catalog_branch": "release",
-  "current_snapshot": "0.1.1",
-  "latest_remotely_published": "0.1.1",
+  "current_snapshot": "0.2.0",
+  "latest_remotely_published": "0.2.0",
   "project": "PGX Framework",
-  "publication_candidate": {
-    "channel": "Development Preview",
-    "engines": [
-      {
-        "canonical_path": "versions/pgx-v0.2.0/ue-5.6.1",
-        "precision": "patch",
-        "release_json_sha256": "d44b0ea852b2469237e48e314e35e7d0c72c9f73def8fbf37fe590b300edd450",
-        "sha256sums_sha256": "00253cd49dea28b5d66d15b0039c6a423450f29045373aecea33e726f9e5f587",
-        "version": "5.6.1"
-      },
-      {
-        "canonical_path": "versions/pgx-v0.2.0/ue-5.7.4",
-        "precision": "patch",
-        "release_json_sha256": "451fc71e9971ff6ddbba3b9dc20c95a5fec78d14c50b6439aa05420d7e89234f",
-        "sha256sums_sha256": "0c7f0a864b89ed318b9f7fb4279c4d7417970c749a3d97a80062a2772246e9f9",
-        "version": "5.7.4"
-      },
-      {
-        "canonical_path": "versions/pgx-v0.2.0/ue-5.8.4",
-        "precision": "patch",
-        "release_json_sha256": "bc97fe478ee95e244010ae3712f776aec7edbe397d474896237a7eaa5d5a4338",
-        "sha256sums_sha256": "389ddd09a5d94448b890b9086c81be7afcd634b5cd3b7c93d35e72019b560ceb",
-        "version": "5.8.4"
-      }
-    ],
-    "framework_version": "0.2.0",
-    "intended_tag": "v0.2.0",
-    "remote_publication_verified": false,
-    "source_archive": {
-      "asset": "PGX-Framework-v0.2.0-Sources.zip",
-      "bytes": 2895173,
-      "entries": 1627,
-      "sha256": "b1426132743f57a2679d6847eff61c8d652c4b4d3de25910a8868f30e0d4c98d",
-      "source_tree_sha256": "a88e018bb7e232388e02c20c75bb06355c108e6cfb577a40cded585ddb4fe693"
-    },
-    "status": "prepared_locally"
-  },
+  "publication_candidate": null,
   "repository_status": "development-preview",
   "schema_version": 3,
   "versions": [
+    {
+      "archive": {
+        "bytes": 2895173,
+        "entries": 1627,
+        "name": "PGX-Framework-v0.2.0-Sources.zip",
+        "remote_asset_rest_id": "RA_kwDORU_Dbs4y9_kb",
+        "remote_asset_url": "https://github.com/platanogames/PGX-Framework/releases/download/v0.2.0/PGX-Framework-v0.2.0-Sources.zip",
+        "remote_attached": true,
+        "remote_digest": "sha256:b1426132743f57a2679d6847eff61c8d652c4b4d3de25910a8868f30e0d4c98d",
+        "remote_readback_verified": true,
+        "sha256": "b1426132743f57a2679d6847eff61c8d652c4b4d3de25910a8868f30e0d4c98d"
+      },
+      "canonical_path": "versions/pgx-v0.2.0/ue-5.7.4",
+      "channel": "Development Preview",
+      "compiled_demos_status": "not_published",
+      "engine": {
+        "precision": "patch",
+        "role": "reference source path for single-snapshot readers; see engines for all three tested patches",
+        "version": "5.7.4"
+      },
+      "engines": [
+        {
+          "canonical_path": "versions/pgx-v0.2.0/ue-5.6.1",
+          "compiled_demo": null,
+          "precision": "patch",
+          "release_json_sha256": "d44b0ea852b2469237e48e314e35e7d0c72c9f73def8fbf37fe590b300edd450",
+          "sha256sums_sha256": "00253cd49dea28b5d66d15b0039c6a423450f29045373aecea33e726f9e5f587",
+          "version": "5.6.1"
+        },
+        {
+          "canonical_path": "versions/pgx-v0.2.0/ue-5.7.4",
+          "compiled_demo": null,
+          "precision": "patch",
+          "release_json_sha256": "451fc71e9971ff6ddbba3b9dc20c95a5fec78d14c50b6439aa05420d7e89234f",
+          "sha256sums_sha256": "0c7f0a864b89ed318b9f7fb4279c4d7417970c749a3d97a80062a2772246e9f9",
+          "version": "5.7.4"
+        },
+        {
+          "canonical_path": "versions/pgx-v0.2.0/ue-5.8.4",
+          "compiled_demo": null,
+          "precision": "patch",
+          "release_json_sha256": "bc97fe478ee95e244010ae3712f776aec7edbe397d474896237a7eaa5d5a4338",
+          "sha256sums_sha256": "389ddd09a5d94448b890b9086c81be7afcd634b5cd3b7c93d35e72019b560ceb",
+          "version": "5.8.4"
+        }
+      ],
+      "framework_version": "0.2.0",
+      "published_at": "2026-12-09T11:39:05Z",
+      "release_url": "https://github.com/platanogames/PGX-Framework/releases/tag/v0.2.0",
+      "remote_publication_verified": true,
+      "remote_release_rest_id": "RE_kwDORU_Dbs4cUVpm",
+      "source_tree_sha256": "a88e018bb7e232388e02c20c75bb06355c108e6cfb577a40cded585ddb4fe693",
+      "status": "published",
+      "tag": "v0.2.0",
+      "tag_commit": "576b3eab69bbac68da9c6344ac91ba296b99ef3d",
+      "title": "PGX Framework v0.2.0 — Development Preview"
+    },
     {
       "archive": {
         "bytes": 2283751,
