@@ -26,6 +26,12 @@ This root index tracks the version catalog. Detailed notes remain inside each ve
 
 **Verification of this candidate (Win64):** the 26 public plugins built for Editor and Shipping on UE **5.6.1, 5.7.4 and 5.8.4**. All 421 public automation tests passed on each engine, with warnings but no failures or skipped tests. A second editor process read the saved counter before incrementing it; the control save was unchanged. All three Shipping demos were packaged and started headlessly. Visual rendering and player controls in the packages were not tested. On the candidate with integrated diagrams all 93 script tests passed; the 1,624-file public export was verified.
 
+## v0.2.0 Development Preview — prepared / preparada
+
+One source release, three exact engine patches. One source package covers all three; a runnable demo is a separate artifact and is not listed until verified on the GitHub Release. **95/95** release-tool tests passed; the sanitized export contains **1,627** files. [Full notes](versions/pgx-v0.2.0/ue-5.7.4/docs/releasing/v0.2.0.md).
+
+Una sola entrega de fuentes para UE 5.6.1, 5.7.4 y 5.8.4. Las demos ejecutables son descargas separadas: no se anuncian antes de comprobarlas en la publicación. [Notas completas en español](versions/pgx-v0.2.0/ue-5.7.4/docs/releasing/v0.2.0.es.md).
+
 ## Published
 
 ### [`v0.1.1`](versions/pgx-v0.1.1/ue-5.7.4/CHANGELOG.md) — 2026-08-10

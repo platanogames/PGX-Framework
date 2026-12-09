@@ -3,7 +3,43 @@
   "current_snapshot": "0.1.1",
   "latest_remotely_published": "0.1.1",
   "project": "PGX Framework",
-  "publication_candidate": null,
+  "publication_candidate": {
+    "channel": "Development Preview",
+    "engines": [
+      {
+        "canonical_path": "versions/pgx-v0.2.0/ue-5.6.1",
+        "precision": "patch",
+        "release_json_sha256": "566a7e255304611e0cee5da8b8c5c65a9f82a356ffb126f856e75bfa901b0b14",
+        "sha256sums_sha256": "eff92d060884e78172415bd125b66ae5b9e532d75196849a98724b9ad9371c29",
+        "version": "5.6.1"
+      },
+      {
+        "canonical_path": "versions/pgx-v0.2.0/ue-5.7.4",
+        "precision": "patch",
+        "release_json_sha256": "06b3e7a9fb68618f32a8df39667eaff5b48e7cfbc106ee92d549f37b02769cfd",
+        "sha256sums_sha256": "d3d4eb5c4efbdca48d06f791dd1f172daa96321aa4ac942bab41202a6df645f9",
+        "version": "5.7.4"
+      },
+      {
+        "canonical_path": "versions/pgx-v0.2.0/ue-5.8.4",
+        "precision": "patch",
+        "release_json_sha256": "41c220fbd887f8a7a53a5e35614edb853809cffefd25728073a5e595b1b75c1f",
+        "sha256sums_sha256": "b720e650b532ef113a5ec8e28b5228ad72e9a2e8945bf170ca7756bfd2bd7a22",
+        "version": "5.8.4"
+      }
+    ],
+    "framework_version": "0.2.0",
+    "intended_tag": "v0.2.0",
+    "remote_publication_verified": false,
+    "source_archive": {
+      "asset": "PGX-Framework-v0.2.0-Sources.zip",
+      "bytes": 2895173,
+      "entries": 1627,
+      "sha256": "b1426132743f57a2679d6847eff61c8d652c4b4d3de25910a8868f30e0d4c98d",
+      "source_tree_sha256": "a88e018bb7e232388e02c20c75bb06355c108e6cfb577a40cded585ddb4fe693"
+    },
+    "status": "prepared_locally"
+  },
   "repository_status": "development-preview",
   "schema_version": 3,
   "versions": [

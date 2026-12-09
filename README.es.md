@@ -2,7 +2,7 @@
 
 > **Vista previa de desarrollo** — PGX continúa en desarrollo activo. Las instantáneas publicadas están destinadas a revisar la arquitectura, explorar la API y evaluar el framework. Las API pueden cambiar de forma incompatible y todavía no se recomienda ninguna versión para producción.
 
-PGX es un framework modular y de código abierto para Unreal Engine, mantenido como un monorepo versionado. Cada versión se conserva como una instantánea autónoma para que los desarrolladores puedan inspeccionar, comparar y evaluar superficies exactas de plugins, documentación y proyectos de ejemplo sin cambiar de rama.
+**PGX pone la infraestructura. Tú haces el gameplay.** Dentro de Unreal, PGX aporta sistemas reutilizables de guardado, configuración, audio y flujo de estados; tú decides las mecánicas. No es un backend de servidor.
 
 
 PGX reúne sistemas y herramientas de Unreal bajo un flujo común de configuración, extensión y diagnóstico. Usas C++ y Blueprints sobre los mismos DataAssets, con el estado de los subsistemas visible desde el editor.
@@ -15,6 +15,10 @@ PGX reúne sistemas y herramientas de Unreal bajo un flujo común de configuraci
 [26 guías de plugins en español](development-reference/docs/plugins/catalog.es.md) · [English](development-reference/docs/plugins/catalog.md) · [Wiki en español](https://platanogames.github.io/PGXFramework/es/wiki/index.html#plugin-guides).
 
 Son las guías de la candidata de desarrollo, no otra versión descargable. Cada ficha integra el diagrama de módulos y dependencias, su fuente Mermaid y los límites del plugin. Para una versión publicada, usa la documentación de su instantánea.
+
+## PGX v0.2.0 Development Preview: candidata
+
+Una sola versión de PGX, tres instantáneas de **fuentes** para Windows: [5.6.1](versions/pgx-v0.2.0/ue-5.6.1/README.es.md) · [5.7.4](versions/pgx-v0.2.0/ue-5.7.4/README.es.md) · [5.8.4](versions/pgx-v0.2.0/ue-5.8.4/README.es.md). [Changelog de la candidata](versions/pgx-v0.2.0/ue-5.7.4/docs/releasing/v0.2.0.es.md). El ZIP de fuentes no es una demo compilada ni un instalador de Unreal. La candidata no figura como publicada; las descargas anteriores permanecen intactas.
 
 ## Versiones
 

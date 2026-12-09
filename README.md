@@ -2,7 +2,7 @@
 
 > **Development Preview** — PGX is under active development. Published snapshots are intended for architecture review, API exploration, and evaluation. APIs may change incompatibly, and no snapshot is recommended for production use yet.
 
-PGX is an open-source, modular Unreal Engine gameplay framework maintained as a versioned monorepo. Every release is stored as a self-contained snapshot so developers can inspect, compare, and evaluate exact plugin, documentation, and sample-project surfaces without switching branches.
+**PGX provides the infrastructure. You build the gameplay.** Inside Unreal, PGX supplies reusable systems for saves, configuration, audio and state flow; the game mechanics are yours. It is not a server backend.
 
 
 PGX puts Unreal systems and tools under one shared flow for configuration, extension, and diagnostics. You use C++ and Blueprints over the same DataAssets, with subsystem state visible from the editor.
@@ -15,6 +15,10 @@ PGX puts Unreal systems and tools under one shared flow for configuration, exten
 [26 English plugin guides](development-reference/docs/plugins/catalog.md) · [Español](development-reference/docs/plugins/catalog.es.md) · [Website wiki](https://platanogames.github.io/PGXFramework/wiki/index.html#plugin-guides).
 
 These are guides to the development candidate, not another downloadable release. Each plugin page embeds its module and dependency diagram, links its Mermaid source and states its scope. For a published version, use the documentation in that snapshot.
+
+## PGX v0.2.0 Development Preview: candidate
+
+One PGX version, three Windows **source** snapshots: [5.6.1](versions/pgx-v0.2.0/ue-5.6.1/README.md) · [5.7.4](versions/pgx-v0.2.0/ue-5.7.4/README.md) · [5.8.4](versions/pgx-v0.2.0/ue-5.8.4/README.md). [Candidate release notes](versions/pgx-v0.2.0/ue-5.7.4/docs/releasing/v0.2.0.md). The source ZIP is not a compiled demo or an Unreal installer. The candidate is not listed as published; historical downloads are unchanged.
 
 ## Releases
 
