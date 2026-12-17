@@ -185,9 +185,9 @@ public:
 		meta = (AdvancedDisplay, ToolTip = "Auto-validate docs when opening viewer"))
 	bool bValidateOnOpen = false;
 
-	/** EN: Path for validation report output / ES: Ruta para output del reporte de validacion */
+	/** EN: JSON report path beneath Saved/PGXDocs / ES: Ruta JSON del reporte bajo Saved/PGXDocs */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Validation",
-		meta = (AdvancedDisplay, ToolTip = "Path for validation report output"))
+		meta = (AdvancedDisplay, ToolTip = "JSON filename or relative subpath under Saved/PGXDocs"))
 	FString ValidationReportPath = TEXT("Saved/PGXDocs/validation_report.json");
 
 	// ============================================================

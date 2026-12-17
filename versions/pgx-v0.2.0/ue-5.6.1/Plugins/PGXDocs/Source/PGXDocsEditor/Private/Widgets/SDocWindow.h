@@ -13,6 +13,25 @@ class SDocSearchPanel;
 class SMenuAnchor;
 
 /**
+ * EN: Resolves and atomically writes validation reports inside Saved/PGXDocs.
+ * ES: Resuelve y escribe atomicamente reportes de validacion dentro de Saved/PGXDocs.
+ */
+class FPGXDocsValidationReportWriter
+{
+public:
+	static bool ResolveReportPath(
+		const FString& ConfiguredPath,
+		FString& OutReportPath,
+		FString* OutError = nullptr);
+
+	static bool WriteJsonReport(
+		const FString& ConfiguredPath,
+		const FString& JsonOutput,
+		FString& OutReportPath,
+		FString* OutError = nullptr);
+};
+
+/**
  * EN: Main PGX Documentation Viewer window widget.
  *     Layout: TopBar + SearchPanel + HSplitter(TreeView | ContentView) + StatusBar.
  *     Orchestrates navigation between tree, search, and content panels.

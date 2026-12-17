@@ -254,6 +254,51 @@ bool FPGXDocs_PathTraversalRejectionTest::RunTest(const FString& /*Parameters*/)
 	}
 	TestTrue(TEXT("Validator detects sandboxed image traversal violation"), bFoundEscapingImageError);
 
+	// Validation reports are confined to Saved/PGXDocs and retain the historical default.
+	FString ReportPath;
+	FString ReportPathError;
+	TestTrue(TEXT("Legacy validation report path resolves"),
+		FPGXDocsValidationReportWriter::ResolveReportPath(
+			TEXT("Saved/PGXDocs/validation_report.json"), ReportPath, &ReportPathError));
+
+	FString ExpectedReportPath = FPaths::ConvertRelativePathToFull(
+		FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("PGXDocs"), TEXT("validation_report.json")));
+	FPaths::NormalizeFilename(ExpectedReportPath);
+	TestEqual(TEXT("Legacy validation report remains in Saved/PGXDocs"), ReportPath, ExpectedReportPath);
+
+	TestTrue(TEXT("Nested JSON report path resolves beneath dedicated root"),
+		FPGXDocsValidationReportWriter::ResolveReportPath(
+			TEXT("reports/manual.json"), ReportPath, &ReportPathError));
+	FString GuardedReportPath;
+	TestTrue(TEXT("Nested report remains confined to Saved/PGXDocs"),
+		FPGXEditorPathGuard::IsPathStrictlyUnderRoot(
+			ReportPath, FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("PGXDocs")), GuardedReportPath));
+	TestTrue(TEXT("Project-relative JSON target is relocated beneath dedicated root"),
+		FPGXDocsValidationReportWriter::ResolveReportPath(
+			TEXT("Config/protected.json"), ReportPath, &ReportPathError));
+	TestTrue(TEXT("Relocated JSON target remains confined to Saved/PGXDocs"),
+		FPGXEditorPathGuard::IsPathStrictlyUnderRoot(
+			ReportPath, FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("PGXDocs")), GuardedReportPath));
+
+	TestFalse(TEXT("Source file validation report target is rejected"),
+		FPGXDocsValidationReportWriter::ResolveReportPath(
+			TEXT("Source/ProjectModule.cpp"), ReportPath, &ReportPathError));
+	TestFalse(TEXT("Project descriptor validation report target is rejected"),
+		FPGXDocsValidationReportWriter::ResolveReportPath(
+			TEXT("Project.uproject"), ReportPath, &ReportPathError));
+	TestFalse(TEXT("Asset validation report target is rejected"),
+		FPGXDocsValidationReportWriter::ResolveReportPath(
+			TEXT("Content/Protected.uasset"), ReportPath, &ReportPathError));
+	TestFalse(TEXT("Git config validation report target is rejected"),
+		FPGXDocsValidationReportWriter::ResolveReportPath(
+			TEXT(".git/config"), ReportPath, &ReportPathError));
+	TestFalse(TEXT("Absolute validation report target is rejected"),
+		FPGXDocsValidationReportWriter::ResolveReportPath(
+			FPaths::Combine(FPaths::ProjectDir(), TEXT("Config/report.json")), ReportPath, &ReportPathError));
+	TestFalse(TEXT("Traversing JSON validation report target is rejected"),
+		FPGXDocsValidationReportWriter::ResolveReportPath(
+			TEXT("../../Config/report.json"), ReportPath, &ReportPathError));
+
 	return true;
 }
 
