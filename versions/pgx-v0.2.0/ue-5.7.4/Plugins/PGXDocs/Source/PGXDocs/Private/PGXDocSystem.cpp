@@ -5,11 +5,11 @@
 #include "Logging/PGXLogMacros.h"
 #include "PGXDocsModule.h"
 #include "PGXDocsConfig.h"
+#include "PGXDocsResourceLimits.h"
 #include "PGXDocsSettings.h"
 #include "Utils/PGXConfigResolution.h"
 #include "Utils/PGXEditorPathGuard.h"
 #include "HAL/FileManager.h"
-#include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 
 #if PLATFORM_WINDOWS
@@ -28,8 +28,23 @@ extern "C"
 
 namespace
 {
-	static constexpr int32 MaxMarkdownUtf8Bytes = 512 * 1024;
+	static constexpr int32 MaxMarkdownUtf8Bytes = static_cast<int32>(PGXDocs::ResourceLimits::MaxMarkdownFileBytes);
 	static constexpr int32 MaxMarkdownNestingDepth = 64;
+
+	bool ReserveMarkdownReadBudget(const FString& FilePath, int64& InOutUsedBytes)
+	{
+		const int64 FileSize = IFileManager::Get().FileSize(*FilePath);
+		if (FileSize < 0 || FileSize > PGXDocs::ResourceLimits::MaxMarkdownFileBytes)
+		{
+			return false;
+		}
+		if (FileSize > PGXDocs::ResourceLimits::MaxRegisteredMarkdownBytes - InOutUsedBytes)
+		{
+			return false;
+		}
+		InOutUsedBytes += FileSize;
+		return true;
+	}
 
 	FString EscapeHtmlString(const FString& Input)
 	{
@@ -376,6 +391,7 @@ void FDocSystem::ReconcileSearchCache()
 	// EN: Re-index any doc that is missing or modified since cached timestamp/hash
 	// ES: Re-indexar cualquier doc faltante o modificado desde el timestamp/hash cacheado
 	const TArray<FString> AllDocIds = Registry.GetAllDocIds();
+	int64 ReindexedSourceBytes = 0;
 	for (const FString& DocId : AllDocIds)
 	{
 		const FString AbsPath = Registry.ResolveDocId(DocId);
@@ -389,13 +405,23 @@ void FDocSystem::ReconcileSearchCache()
 		{
 			continue;
 		}
+		SearchIndex.RemoveDocument(DocId);
+		if (!ReserveMarkdownReadBudget(AbsPath, ReindexedSourceBytes))
+		{
+			PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Reindex byte budget rejected document: %s"), *AbsPath);
+			continue;
+		}
 
 		TSharedPtr<FDocDocument> Doc = LoadDocument(DocId);
 		if (Doc.IsValid())
 		{
 			SearchIndex.IndexDocument(*Doc);
 		}
+		DocumentCache.Remove(DocId);
+		CacheAccessOrder.Remove(DocId);
 	}
+	DocumentCache.Empty();
+	CacheAccessOrder.Empty();
 }
 
 void FDocSystem::Shutdown()
@@ -475,16 +501,22 @@ TSharedPtr<FDocDocument> FDocSystem::LoadDocument(const FString& DocId)
 	}
 
 	FString RawContent;
-	if (!FFileHelper::LoadFileToString(RawContent, *AbsPath))
+	int64 FileSize = INDEX_NONE;
+	if (!PGXDocs::ResourceLimits::TryLoadTextFile(
+		AbsPath,
+		PGXDocs::ResourceLimits::MaxMarkdownFileBytes,
+		RawContent,
+		&FileSize))
 	{
-		PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Cannot read file: %s"), *AbsPath);
+		PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Rejected unreadable, changing, or oversized Markdown (%lld bytes): %s"),
+			FileSize, *AbsPath);
 		return nullptr;
 	}
 
 	TSharedPtr<FDocDocument> Doc = MakeShared<FDocDocument>();
 	Doc->DocId = DocId;
 	Doc->AbsolutePath = AbsPath;
-	Doc->RawMarkdown = RawContent;
+	Doc->RawMarkdown = MoveTemp(RawContent);
 
 	FString ModulePart, ChapterPart;
 	if (DocId.Split(TEXT("/"), &ModulePart, &ChapterPart))
@@ -494,7 +526,11 @@ TSharedPtr<FDocDocument> FDocSystem::LoadDocument(const FString& DocId)
 	}
 
 	// EN: Parse frontmatter / ES: Parsear frontmatter
-	ParseFrontMatter(*Doc);
+	if (!ParseFrontMatter(*Doc))
+	{
+		PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Rejected document with excessive front matter: %s"), *AbsPath);
+		return nullptr;
+	}
 
 	// EN: Merge manifest metadata (title/tags) when present
 	// ES: Combinar metadata del manifest (titulo/tags) cuando exista
@@ -504,6 +540,12 @@ TSharedPtr<FDocDocument> FDocSystem::LoadDocument(const FString& DocId)
 	{
 		for (const FString& Tag : ManifestMeta.Tags)
 		{
+			if (Tag.Len() > PGXDocs::ResourceLimits::MaxTagCharacters
+				|| (!Doc->Tags.Contains(Tag) && Doc->Tags.Num() >= PGXDocs::ResourceLimits::MaxTagsPerDocument))
+			{
+				PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Rejected document with excessive tag metadata: %s"), *AbsPath);
+				return nullptr;
+			}
 			Doc->Tags.AddUnique(Tag);
 		}
 	}
@@ -530,11 +572,22 @@ TSharedPtr<FDocDocument> FDocSystem::LoadDocument(const FString& DocId)
 	{
 		Doc->Title = FPaths::GetBaseFilename(AbsPath).Replace(TEXT("_"), TEXT(" "));
 	}
+	if (Doc->Title.Len() > PGXDocs::ResourceLimits::MaxMetadataCharacters)
+	{
+		PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Rejected document with oversized title: %s"), *AbsPath);
+		return nullptr;
+	}
 
 	// EN: Populate full document fields (PlainText, Headings, ContentHash, Html)
 	// ES: Poblar todos los campos del documento (PlainText, Headings, ContentHash, Html)
+	bool bHeadingLimitExceeded = false;
+	const TArray<FString> ExtractedHeadings = FDocSearchIndex::ExtractHeadings(Doc->RawMarkdown, &bHeadingLimitExceeded);
+	if (bHeadingLimitExceeded)
+	{
+		PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Rejected document with excessive heading metadata: %s"), *AbsPath);
+		return nullptr;
+	}
 	Doc->PlainText = FDocSearchIndex::StripMarkdown(Doc->RawMarkdown);
-	const TArray<FString> ExtractedHeadings = FDocSearchIndex::ExtractHeadings(Doc->RawMarkdown);
 	Doc->Headings.Reserve(ExtractedHeadings.Num());
 	for (const FString& HeadingText : ExtractedHeadings)
 	{
@@ -558,14 +611,28 @@ void FDocSystem::RebuildSearchIndex()
 	SearchIndex.Clear();
 
 	TArray<FString> AllDocIds = Registry.GetAllDocIds();
+	int64 IndexedSourceBytes = 0;
 	for (const FString& DocId : AllDocIds)
 	{
+		const FString AbsPath = Registry.ResolveDocId(DocId);
+		if (AbsPath.IsEmpty() || !ReserveMarkdownReadBudget(AbsPath, IndexedSourceBytes))
+		{
+			PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Index byte budget rejected document: %s"), *AbsPath);
+			continue;
+		}
 		TSharedPtr<FDocDocument> Doc = LoadDocument(DocId);
 		if (Doc.IsValid())
 		{
 			SearchIndex.IndexDocument(*Doc);
 		}
+		DocumentCache.Remove(DocId);
+		CacheAccessOrder.Remove(DocId);
 	}
+
+	// EN: The persistent search index owns its bounded plain text; release full startup documents.
+	// ES: El indice persistente conserva texto limitado; liberar documentos completos del inicio.
+	DocumentCache.Empty();
+	CacheAccessOrder.Empty();
 
 	PGX_LOG_INFO(LogPGXDocs, TEXT("PGXDocs: Search index rebuilt — %d documents indexed"), SearchIndex.GetIndexedCount());
 }
@@ -583,6 +650,7 @@ void FDocSystem::OnFilesChanged(const TArray<FString>& ChangedPaths)
 	}
 
 	bool bNeedsRebuild = false;
+	int64 ChangedSourceBytes = 0;
 
 	for (const FString& Path : ChangedPaths)
 	{
@@ -626,6 +694,12 @@ void FDocSystem::OnFilesChanged(const TArray<FString>& ChangedPaths)
 
 		if (ConfigSnapshot.bAutoRebuildIndex)
 		{
+			SearchIndex.RemoveDocument(DocId);
+			if (!ReserveMarkdownReadBudget(NormPath, ChangedSourceBytes))
+			{
+				PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Live-reload byte budget rejected document: %s"), *NormPath);
+				continue;
+			}
 			TSharedPtr<FDocDocument> Doc = LoadDocument(DocId);
 			if (Doc.IsValid())
 			{
@@ -654,7 +728,7 @@ void FDocSystem::OnFilesChanged(const TArray<FString>& ChangedPaths)
 	}
 }
 
-void FDocSystem::ParseFrontMatter(FDocDocument& Document) const
+bool FDocSystem::ParseFrontMatter(FDocDocument& Document) const
 {
 	const FString& Content = Document.RawMarkdown;
 
@@ -662,7 +736,7 @@ void FDocSystem::ParseFrontMatter(FDocDocument& Document) const
 	Content.ParseIntoArrayLines(Lines, /*bCullEmpty=*/false);
 	if (Lines.Num() < 2)
 	{
-		return;
+		return true;
 	}
 
 	// EN: Opening delimiter must strictly be "---" on line 0
@@ -670,7 +744,7 @@ void FDocSystem::ParseFrontMatter(FDocDocument& Document) const
 	const FString FirstLine = Lines[0].TrimEnd();
 	if (FirstLine != TEXT("---"))
 	{
-		return;
+		return true;
 	}
 
 	int32 ClosingLineIndex = INDEX_NONE;
@@ -685,9 +759,10 @@ void FDocSystem::ParseFrontMatter(FDocDocument& Document) const
 
 	if (ClosingLineIndex == INDEX_NONE)
 	{
-		return;
+		return true;
 	}
 
+	int32 ParsedFieldCount = 0;
 	for (int32 LineIdx = 1; LineIdx < ClosingLineIndex; ++LineIdx)
 	{
 		const FString& Line = Lines[LineIdx];
@@ -706,6 +781,12 @@ void FDocSystem::ParseFrontMatter(FDocDocument& Document) const
 
 			if (!Key.IsEmpty())
 			{
+				if (++ParsedFieldCount > PGXDocs::ResourceLimits::MaxFrontMatterFields
+					|| Key.Len() > PGXDocs::ResourceLimits::MaxMetadataCharacters
+					|| Value.Len() > PGXDocs::ResourceLimits::MaxMetadataCharacters)
+				{
+					return false;
+				}
 				Document.FrontMatter.Add(Key, Value);
 			}
 
@@ -713,14 +794,34 @@ void FDocSystem::ParseFrontMatter(FDocDocument& Document) const
 			{
 				Value.ReplaceInline(TEXT("["), TEXT(""));
 				Value.ReplaceInline(TEXT("]"), TEXT(""));
+				int32 TagCount = Value.IsEmpty() ? 0 : 1;
+				for (const TCHAR Ch : Value)
+				{
+					if (Ch == TEXT(','))
+					{
+						++TagCount;
+					}
+				}
+				if (TagCount > PGXDocs::ResourceLimits::MaxTagsPerDocument)
+				{
+					return false;
+				}
 				TArray<FString> TagParts;
 				Value.ParseIntoArray(TagParts, TEXT(","));
 				for (FString& Tag : TagParts)
 				{
 					Tag = Tag.TrimStartAndEnd();
+					if (Tag.Len() > PGXDocs::ResourceLimits::MaxTagCharacters)
+					{
+						return false;
+					}
 					if (!Tag.IsEmpty())
 					{
 						Document.Tags.AddUnique(Tag);
+						if (Document.Tags.Num() > PGXDocs::ResourceLimits::MaxTagsPerDocument)
+						{
+							return false;
+						}
 					}
 				}
 			}
@@ -735,6 +836,7 @@ void FDocSystem::ParseFrontMatter(FDocDocument& Document) const
 		BodyLines.Add(Lines[LineIdx]);
 	}
 	Document.RawMarkdown = FString::Join(BodyLines, TEXT("\n")).TrimStart();
+	return true;
 }
 
 FString FDocSystem::ExtractTitle(const FString& Markdown) const
@@ -1375,6 +1477,17 @@ namespace
 
 TArray<FDocElement> FDocSystem::ParseMarkdownToTree(const FString& Markdown, const FDocRegistry* Registry)
 {
+	if (Markdown.Len() > MaxMarkdownUtf8Bytes)
+	{
+		PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Document exceeds the pre-conversion parser bound — using fallback"));
+		FDocElement FallbackElem;
+		FallbackElem.Type = EDocElementType::CodeBlock;
+		FallbackElem.CodeText = TruncateSafeForFallback(Markdown, MaxMarkdownUtf8Bytes);
+		TArray<FDocElement> Result;
+		Result.Add(MoveTemp(FallbackElem));
+		return Result;
+	}
+
 	// EN: Convert to UTF-8 first so size guard enforces actual md4c byte budget
 	// ES: Convertir a UTF-8 primero para verificar el presupuesto real de bytes en md4c
 	const FTCHARToUTF8 Utf8Converter(*Markdown);
@@ -1430,6 +1543,13 @@ TArray<FDocElement> FDocSystem::ParseMarkdownToTree(const FString& Markdown, con
 
 FString FDocSystem::RenderMarkdownToHtml(const FString& Markdown)
 {
+	if (Markdown.Len() > MaxMarkdownUtf8Bytes)
+	{
+		PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Document exceeds the pre-conversion render bound — using escaped fallback"));
+		const FString Escaped = EscapeHtmlString(TruncateSafeForFallback(Markdown, MaxMarkdownUtf8Bytes));
+		return FString::Printf(TEXT("<pre>%s</pre>"), *Escaped);
+	}
+
 	const FTCHARToUTF8 Utf8Converter(*Markdown);
 	const MD_SIZE Utf8Size = static_cast<MD_SIZE>(Utf8Converter.Length());
 

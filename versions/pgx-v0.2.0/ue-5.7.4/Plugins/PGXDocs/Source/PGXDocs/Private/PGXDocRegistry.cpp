@@ -5,11 +5,12 @@
 #include "Logging/PGXLogMacros.h"
 #include "PGXDocsModule.h"
 #include "PGXDocsConfig.h"
+#include "PGXDocsResourceLimits.h"
 #include "IPGXDocumentationProvider.h"
 #include "Utils/PGXEditorPathGuard.h"
 #include "Interfaces/IPluginManager.h"
 #include "HAL/FileManager.h"
-#include "Misc/FileHelper.h"
+#include "HAL/PlatformFileManager.h"
 #include "Misc/Paths.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
@@ -88,6 +89,56 @@ namespace
 		}
 		return FileName.Replace(TEXT("_"), TEXT(" "));
 	}
+
+	void CollectFilesBounded(
+		const FString& RootPath,
+		TFunctionRef<bool(const FString&)> ShouldCollect,
+		int32 MaxResults,
+		int32& InOutVisitedEntryCount,
+		TArray<FString>& OutFiles)
+	{
+		OutFiles.Reset();
+		if (MaxResults <= 0 || InOutVisitedEntryCount >= PGXDocs::ResourceLimits::MaxScannedFilesystemEntries)
+		{
+			return;
+		}
+
+		IPlatformFile& PlatformFile = FPlatformFileManager::Get().GetPlatformFile();
+		TArray<FString> PendingDirectories;
+		PendingDirectories.Add(RootPath);
+		bool bStop = false;
+
+		while (!PendingDirectories.IsEmpty() && !bStop)
+		{
+			const FString Directory = PendingDirectories.Pop(EAllowShrinking::No);
+			IPlatformFile::FDirectoryVisitorFunc Visitor(
+				[&](const TCHAR* FilenameOrDirectory, bool bIsDirectory)
+				{
+					if (++InOutVisitedEntryCount > PGXDocs::ResourceLimits::MaxScannedFilesystemEntries)
+					{
+						bStop = true;
+						return false;
+					}
+
+					const FString Path(FilenameOrDirectory);
+					if (bIsDirectory)
+					{
+						PendingDirectories.Add(Path);
+					}
+					else if (ShouldCollect(Path))
+					{
+						OutFiles.Add(Path);
+						if (OutFiles.Num() >= MaxResults)
+						{
+							bStop = true;
+							return false;
+						}
+					}
+					return true;
+				});
+			PlatformFile.IterateDirectory(*Directory, Visitor);
+		}
+	}
 }
 
 void FDocRegistry::Initialize(const UPGXDocsConfig* Config)
@@ -111,6 +162,9 @@ void FDocRegistry::Clear()
 	DocMetadata.Empty();
 	RootNodes.Empty();
 	DocRoots.Empty();
+	RegisteredMarkdownBytes = 0;
+	DiscoveredManifestCount = 0;
+	ScannedFilesystemEntryCount = 0;
 }
 
 void FDocRegistry::RegisterProvider(UObject* Provider)
@@ -127,6 +181,11 @@ void FDocRegistry::RegisterProvider(UObject* Provider)
 			return;
 		}
 	}
+	if (RegisteredProviders.Num() >= PGXDocs::ResourceLimits::MaxDocRoots)
+	{
+		PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Documentation provider limit reached; provider was not registered"));
+		return;
+	}
 
 	RegisteredProviders.Add(Provider);
 }
@@ -141,6 +200,12 @@ void FDocRegistry::UnregisterProvider(UObject* Provider)
 
 void FDocRegistry::AddUniqueDocRoot(FDocRootInfo Candidate, TSet<FString>& SeenPaths, TSet<FString>& SeenModuleIds)
 {
+	if (DocRoots.Num() >= PGXDocs::ResourceLimits::MaxDocRoots)
+	{
+		PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Documentation root limit reached; additional roots are ignored"));
+		return;
+	}
+
 	const FString CanonicalDir = NormalizeCanonicalDirectory(Candidate.Path);
 	if (CanonicalDir.IsEmpty() || !FPaths::DirectoryExists(CanonicalDir))
 	{
@@ -176,6 +241,12 @@ void FDocRegistry::AddUniqueDocRoot(FDocRootInfo Candidate, TSet<FString>& SeenP
 			Candidate.DisplayName = Candidate.ModuleId;
 		}
 	}
+	if (Candidate.ModuleId.Len() > PGXDocs::ResourceLimits::MaxMetadataCharacters
+		|| Candidate.DisplayName.Len() > PGXDocs::ResourceLimits::MaxMetadataCharacters)
+	{
+		PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Rejected documentation root with oversized metadata: %s"), *CanonicalDir);
+		return;
+	}
 
 	// EN: Disambiguate colliding ModuleIds (e.g. multiple roots named "Docs")
 	// ES: Desambiguar ModuleIds en colision (p. ej. multiples raices llamadas "Docs")
@@ -199,6 +270,11 @@ void FDocRegistry::DiscoverRootAndSubManifests(
 	TSet<FString>& SeenPaths,
 	TSet<FString>& SeenModuleIds)
 {
+	if (DocRoots.Num() >= PGXDocs::ResourceLimits::MaxDocRoots)
+	{
+		return;
+	}
+
 	const FString CanonicalBase = NormalizeCanonicalDirectory(BaseDocsDir);
 	if (CanonicalBase.IsEmpty() || !FPaths::DirectoryExists(CanonicalBase))
 	{
@@ -208,11 +284,27 @@ void FDocRegistry::DiscoverRootAndSubManifests(
 	// EN: Discover any module.manifest.json beneath BaseDocsDir (e.g. Docs/Sample/module.manifest.json)
 	// ES: Descubrir cualquier module.manifest.json bajo BaseDocsDir (p. ej. Docs/Sample/module.manifest.json)
 	TArray<FString> FoundManifests;
-	IFileManager::Get().FindFilesRecursive(FoundManifests, *CanonicalBase, TEXT("module.manifest.json"), true, false);
+	const int32 RemainingManifestBudget = PGXDocs::ResourceLimits::MaxManifests - DiscoveredManifestCount;
+	CollectFilesBounded(
+		CanonicalBase,
+		[](const FString& Path)
+		{
+			return FPaths::GetCleanFilename(Path).Equals(TEXT("module.manifest.json"), ESearchCase::IgnoreCase);
+		},
+		RemainingManifestBudget,
+		ScannedFilesystemEntryCount,
+		FoundManifests);
 	FoundManifests.Sort();
 
 	for (const FString& ManifestFile : FoundManifests)
 	{
+		if (DiscoveredManifestCount >= PGXDocs::ResourceLimits::MaxManifests
+			|| DocRoots.Num() >= PGXDocs::ResourceLimits::MaxDocRoots)
+		{
+			break;
+		}
+		++DiscoveredManifestCount;
+
 		FString SafeManifestPath;
 		if (!FPGXEditorPathGuard::IsPathStrictlyUnderRoot(ManifestFile, CanonicalBase, SafeManifestPath))
 		{
@@ -243,31 +335,49 @@ void FDocRegistry::DiscoverRootAndSubManifests(
 		// EN: Peek module_id/title/order from manifest if valid
 		// ES: Leer module_id/title/order del manifest si son validos
 		FString JsonStr;
-		if (FFileHelper::LoadFileToString(JsonStr, *SafeManifestPath))
+		int64 ManifestSize = INDEX_NONE;
+		if (!PGXDocs::ResourceLimits::TryLoadTextFile(
+			SafeManifestPath,
+			PGXDocs::ResourceLimits::MaxManifestFileBytes,
+			JsonStr,
+			&ManifestSize))
 		{
-			TSharedPtr<FJsonObject> JsonObj;
-			TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(JsonStr);
-			if (FJsonSerializer::Deserialize(Reader, JsonObj) && JsonObj.IsValid())
+			if (ManifestSize > PGXDocs::ResourceLimits::MaxManifestFileBytes)
 			{
-				FString ManifestModuleId;
-				if (JsonObj->TryGetStringField(TEXT("module_id"), ManifestModuleId))
+				PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Rejected oversized manifest (%lld bytes): %s"),
+					ManifestSize, *SafeManifestPath);
+			}
+			continue;
+		}
+
+		TSharedPtr<FJsonObject> JsonObj;
+		TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(JsonStr);
+		if (FJsonSerializer::Deserialize(Reader, JsonObj) && JsonObj.IsValid())
+		{
+			FString ManifestModuleId;
+			if (JsonObj->TryGetStringField(TEXT("module_id"), ManifestModuleId))
+			{
+				ManifestModuleId = ManifestModuleId.TrimStartAndEnd().ToLower();
+				if (!ManifestModuleId.IsEmpty()
+					&& ManifestModuleId.Len() <= PGXDocs::ResourceLimits::MaxMetadataCharacters
+					&& FPGXEditorPathGuard::IsSafeFileName(ManifestModuleId))
 				{
-					ManifestModuleId = ManifestModuleId.TrimStartAndEnd().ToLower();
-					if (!ManifestModuleId.IsEmpty() && FPGXEditorPathGuard::IsSafeFileName(ManifestModuleId))
-					{
-						ManifestRoot.ModuleId = ManifestModuleId;
-					}
+					ManifestRoot.ModuleId = ManifestModuleId;
 				}
-				FString ManifestTitle;
-				if (JsonObj->TryGetStringField(TEXT("title"), ManifestTitle) && !ManifestTitle.TrimStartAndEnd().IsEmpty())
+			}
+			FString ManifestTitle;
+			if (JsonObj->TryGetStringField(TEXT("title"), ManifestTitle))
+			{
+				ManifestTitle = ManifestTitle.TrimStartAndEnd();
+				if (!ManifestTitle.IsEmpty() && ManifestTitle.Len() <= PGXDocs::ResourceLimits::MaxMetadataCharacters)
 				{
-					ManifestRoot.DisplayName = ManifestTitle.TrimStartAndEnd();
+					ManifestRoot.DisplayName = ManifestTitle;
 				}
-				double OrderVal = 0.0;
-				if (JsonObj->TryGetNumberField(TEXT("order"), OrderVal))
-				{
-					ManifestRoot.Priority = static_cast<int32>(OrderVal);
-				}
+			}
+			double OrderVal = 0.0;
+			if (JsonObj->TryGetNumberField(TEXT("order"), OrderVal))
+			{
+				ManifestRoot.Priority = static_cast<int32>(OrderVal);
 			}
 		}
 
@@ -317,6 +427,10 @@ void FDocRegistry::Rebuild()
 
 		for (const TSharedRef<IPlugin>& Plugin : EnabledPlugins)
 		{
+			if (DocRoots.Num() >= PGXDocs::ResourceLimits::MaxDocRoots)
+			{
+				break;
+			}
 			if (!Plugin->IsEnabled())
 			{
 				continue;
@@ -336,6 +450,10 @@ void FDocRegistry::Rebuild()
 	// 3. Additional roots from config
 	for (const FString& RawRootPath : ConfigSnapshot.AdditionalDocRoots)
 	{
+		if (DocRoots.Num() >= PGXDocs::ResourceLimits::MaxDocRoots)
+		{
+			break;
+		}
 		if (RawRootPath.IsEmpty())
 		{
 			continue;
@@ -387,6 +505,10 @@ void FDocRegistry::Rebuild()
 
 	for (const TWeakObjectPtr<UObject>& ProviderWeak : RegisteredProviders)
 	{
+		if (DocRoots.Num() >= PGXDocs::ResourceLimits::MaxDocRoots)
+		{
+			break;
+		}
 		UObject* ProviderObj = ProviderWeak.Get();
 		IPGXDocumentationProvider* Provider = Cast<IPGXDocumentationProvider>(ProviderObj);
 		if (!Provider)
@@ -401,6 +523,10 @@ void FDocRegistry::Rebuild()
 
 		for (const FString& RootPath : ProviderRoots)
 		{
+			if (DocRoots.Num() >= PGXDocs::ResourceLimits::MaxDocRoots)
+			{
+				break;
+			}
 			if (RootPath.IsEmpty() || RootPath.Contains(TEXT("..")))
 			{
 				continue;
@@ -423,8 +549,11 @@ void FDocRegistry::Rebuild()
 				}
 			}
 
-			if (!SafeManifest.IsEmpty() && FPaths::FileExists(SafeManifest))
+			if (!SafeManifest.IsEmpty()
+				&& FPaths::FileExists(SafeManifest)
+				&& DiscoveredManifestCount < PGXDocs::ResourceLimits::MaxManifests)
 			{
+				++DiscoveredManifestCount;
 				FDocRootInfo Info;
 				Info.Path = CanonicalRoot;
 				Info.ModuleId = ModuleName.IsEmpty() ? FPaths::GetCleanFilename(CanonicalRoot).ToLower() : ModuleName.ToLower();
@@ -465,6 +594,11 @@ void FDocRegistry::Rebuild()
 
 	for (const FDocRootInfo& RootInfo : DocRoots)
 	{
+		if (DocIdToPath.Num() >= PGXDocs::ResourceLimits::MaxDocuments
+			|| ScannedFilesystemEntryCount >= PGXDocs::ResourceLimits::MaxScannedFilesystemEntries)
+		{
+			break;
+		}
 		if (!RootInfo.ManifestPath.IsEmpty() && FPaths::FileExists(RootInfo.ManifestPath))
 		{
 			ParseManifest(RootInfo.ManifestPath, RootInfo);
@@ -473,6 +607,10 @@ void FDocRegistry::Rebuild()
 	}
 
 	SortTree(RootNodes);
+	if (ScannedFilesystemEntryCount >= PGXDocs::ResourceLimits::MaxScannedFilesystemEntries)
+	{
+		PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Filesystem scan entry limit reached; remaining documentation was not registered"));
+	}
 
 	PGX_LOG_INFO(LogPGXDocs, TEXT("PGXDocs: Registry rebuilt — %d documents across %d roots"), DocIdToPath.Num(), DocRoots.Num());
 }
@@ -504,14 +642,71 @@ TSharedPtr<FDocNode> FDocRegistry::FindOrCreateRootNode(const FDocRootInfo& Root
 	return RootNode;
 }
 
+bool FDocRegistry::TryRegisterDocument(const FString& DocId, const FString& SafeAbsPath)
+{
+	if (DocId.IsEmpty() || DocId.Len() > PGXDocs::ResourceLimits::MaxMetadataCharacters || SafeAbsPath.IsEmpty()
+		|| DocIdToPath.Contains(DocId)
+		|| PathToDocId.Contains(PathComparisonKey(SafeAbsPath)))
+	{
+		return false;
+	}
+
+	if (DocIdToPath.Num() >= PGXDocs::ResourceLimits::MaxDocuments)
+	{
+		PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Document limit reached; additional Markdown files are ignored"));
+		return false;
+	}
+
+	const int64 FileSize = IFileManager::Get().FileSize(*SafeAbsPath);
+	if (FileSize < 0 || FileSize > PGXDocs::ResourceLimits::MaxMarkdownFileBytes)
+	{
+		PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Rejected Markdown outside the per-file byte limit: %s"), *SafeAbsPath);
+		return false;
+	}
+	if (FileSize > PGXDocs::ResourceLimits::MaxRegisteredMarkdownBytes - RegisteredMarkdownBytes)
+	{
+		PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Aggregate Markdown byte limit reached; document was not registered: %s"), *SafeAbsPath);
+		return false;
+	}
+
+	DocIdToPath.Add(DocId, SafeAbsPath);
+	PathToDocId.Add(PathComparisonKey(SafeAbsPath), DocId);
+	RegisteredMarkdownBytes += FileSize;
+	return true;
+}
+
 void FDocRegistry::ScanRoot(const FDocRootInfo& RootInfo)
 {
 	const FString& RootPath = RootInfo.Path;
 	const FString& ModuleId = RootInfo.ModuleId;
 
 	TArray<FString> FoundFiles;
-	IFileManager::Get().FindFilesRecursive(FoundFiles, *RootPath, TEXT("*.md"), true, false);
+	int32 OversizedFileCount = 0;
+	CollectFilesBounded(
+		RootPath,
+		[&](const FString& Path)
+		{
+			if (!Path.EndsWith(TEXT(".md"), ESearchCase::IgnoreCase))
+			{
+				return false;
+			}
+			const int64 FileSize = IFileManager::Get().FileSize(*Path);
+			if (FileSize < 0 || FileSize > PGXDocs::ResourceLimits::MaxMarkdownFileBytes)
+			{
+				++OversizedFileCount;
+				return false;
+			}
+			return true;
+		},
+		PGXDocs::ResourceLimits::MaxDocuments - DocIdToPath.Num(),
+		ScannedFilesystemEntryCount,
+		FoundFiles);
 	FoundFiles.Sort();
+	if (OversizedFileCount > 0)
+	{
+		PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Rejected %d Markdown files outside the per-file byte limit under %s"),
+			OversizedFileCount, *RootPath);
+	}
 
 	TSharedPtr<FDocNode> RootNode;
 	TMap<FString, TSharedPtr<FDocNode>> FolderNodes;
@@ -560,8 +755,10 @@ void FDocRegistry::ScanRoot(const FDocRootInfo& RootInfo)
 			continue;
 		}
 
-		DocIdToPath.Add(DocId, SafeAbsPath);
-		PathToDocId.Add(PathKey, DocId);
+		if (!TryRegisterDocument(DocId, SafeAbsPath))
+		{
+			continue;
+		}
 
 		if (!RootNode.IsValid())
 		{
@@ -604,8 +801,17 @@ void FDocRegistry::ScanRoot(const FDocRootInfo& RootInfo)
 void FDocRegistry::ParseManifest(const FString& ManifestPath, const FDocRootInfo& RootInfo)
 {
 	FString JsonStr;
-	if (!FFileHelper::LoadFileToString(JsonStr, *ManifestPath))
+	int64 ManifestSize = INDEX_NONE;
+	if (!PGXDocs::ResourceLimits::TryLoadTextFile(
+		ManifestPath,
+		PGXDocs::ResourceLimits::MaxManifestFileBytes,
+		JsonStr,
+		&ManifestSize))
 	{
+		if (ManifestSize > PGXDocs::ResourceLimits::MaxManifestFileBytes)
+		{
+			PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Rejected oversized manifest (%lld bytes): %s"), ManifestSize, *ManifestPath);
+		}
 		return;
 	}
 
@@ -624,7 +830,9 @@ void FDocRegistry::ParseManifest(const FString& ManifestPath, const FDocRootInfo
 	}
 	ManifestModuleId = ManifestModuleId.TrimStartAndEnd().ToLower();
 
-	if (ManifestModuleId.IsEmpty() || !FPGXEditorPathGuard::IsSafeFileName(ManifestModuleId))
+	if (ManifestModuleId.IsEmpty()
+		|| ManifestModuleId.Len() > PGXDocs::ResourceLimits::MaxMetadataCharacters
+		|| !FPGXEditorPathGuard::IsSafeFileName(ManifestModuleId))
 	{
 		PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Manifest '%s' has invalid or empty module_id"), *ManifestPath);
 		return;
@@ -633,6 +841,11 @@ void FDocRegistry::ParseManifest(const FString& ManifestPath, const FDocRootInfo
 	FString ManifestTitle;
 	JsonObj->TryGetStringField(TEXT("title"), ManifestTitle);
 	ManifestTitle = ManifestTitle.TrimStartAndEnd();
+	if (ManifestTitle.Len() > PGXDocs::ResourceLimits::MaxMetadataCharacters)
+	{
+		PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Manifest title exceeds the metadata limit: %s"), *ManifestPath);
+		return;
+	}
 
 	int32 ManifestOrder = RootInfo.Priority;
 	double OrderNumber = 0.0;
@@ -645,12 +858,22 @@ void FDocRegistry::ParseManifest(const FString& ManifestPath, const FDocRootInfo
 	const TArray<TSharedPtr<FJsonValue>>* ManifestTagsArr = nullptr;
 	if (JsonObj->TryGetArrayField(TEXT("tags"), ManifestTagsArr) && ManifestTagsArr)
 	{
+		if (ManifestTagsArr->Num() > PGXDocs::ResourceLimits::MaxTagsPerDocument)
+		{
+			PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Manifest tag count exceeds the limit: %s"), *ManifestPath);
+			return;
+		}
 		for (const TSharedPtr<FJsonValue>& TagVal : *ManifestTagsArr)
 		{
 			FString TagStr;
 			if (TagVal.IsValid() && TagVal->TryGetString(TagStr))
 			{
 				TagStr = TagStr.TrimStartAndEnd();
+				if (TagStr.Len() > PGXDocs::ResourceLimits::MaxTagCharacters)
+				{
+					PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Manifest tag exceeds the character limit: %s"), *ManifestPath);
+					return;
+				}
 				if (!TagStr.IsEmpty())
 				{
 					ManifestTags.AddUnique(TagStr);
@@ -664,6 +887,11 @@ void FDocRegistry::ParseManifest(const FString& ManifestPath, const FDocRootInfo
 	{
 		return;
 	}
+	if (Chapters->Num() > PGXDocs::ResourceLimits::MaxChaptersPerManifest)
+	{
+		PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Manifest chapter count exceeds the limit: %s"), *ManifestPath);
+		return;
+	}
 
 	FDocRootInfo EffectiveRootInfo = RootInfo;
 	EffectiveRootInfo.ModuleId = ManifestModuleId;
@@ -673,6 +901,10 @@ void FDocRegistry::ParseManifest(const FString& ManifestPath, const FDocRootInfo
 	int32 ChapterIndex = 0;
 	for (const TSharedPtr<FJsonValue>& ChapterVal : *Chapters)
 	{
+		if (DocIdToPath.Num() >= PGXDocs::ResourceLimits::MaxDocuments)
+		{
+			break;
+		}
 		++ChapterIndex;
 		if (!ChapterVal.IsValid())
 		{
@@ -695,6 +927,12 @@ void FDocRegistry::ParseManifest(const FString& ManifestPath, const FDocRootInfo
 
 		ChapterId = ChapterId.TrimStartAndEnd();
 		ChapterFile = ChapterFile.TrimStartAndEnd();
+		if (ChapterId.Len() > PGXDocs::ResourceLimits::MaxMetadataCharacters
+			|| ChapterFile.Len() > PGXDocs::ResourceLimits::MaxMetadataCharacters)
+		{
+			PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Skipping manifest chapter with oversized id/file in %s"), *ManifestPath);
+			continue;
+		}
 
 		FString CleanChapterId;
 		FString GuardErr;
@@ -733,9 +971,6 @@ void FDocRegistry::ParseManifest(const FString& ManifestPath, const FDocRootInfo
 			continue;
 		}
 
-		DocIdToPath.Add(DocId, SafeFilePath);
-		PathToDocId.Add(PathKey, DocId);
-
 		int32 ChapterOrder = ChapterIndex;
 		double ChapterOrderNum = 0.0;
 		if (Chapter->TryGetNumberField(TEXT("order"), ChapterOrderNum))
@@ -753,6 +988,11 @@ void FDocRegistry::ParseManifest(const FString& ManifestPath, const FDocRootInfo
 		{
 			ChapterTitle = ChapterTitle.TrimStartAndEnd();
 		}
+		if (ChapterTitle.Len() > PGXDocs::ResourceLimits::MaxMetadataCharacters)
+		{
+			PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Skipping chapter with oversized title in %s"), *ManifestPath);
+			continue;
+		}
 
 		FDocEntryMeta Meta;
 		Meta.Title = ChapterTitle;
@@ -762,18 +1002,44 @@ void FDocRegistry::ParseManifest(const FString& ManifestPath, const FDocRootInfo
 		const TArray<TSharedPtr<FJsonValue>>* ChapterTagsArr = nullptr;
 		if (Chapter->TryGetArrayField(TEXT("tags"), ChapterTagsArr) && ChapterTagsArr)
 		{
+			if (ChapterTagsArr->Num() > PGXDocs::ResourceLimits::MaxTagsPerDocument)
+			{
+				PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Skipping chapter with excessive tags in %s"), *ManifestPath);
+				continue;
+			}
+			bool bTagsValid = true;
 			for (const TSharedPtr<FJsonValue>& TagVal : *ChapterTagsArr)
 			{
 				FString TagStr;
 				if (TagVal.IsValid() && TagVal->TryGetString(TagStr))
 				{
 					TagStr = TagStr.TrimStartAndEnd();
+					if (TagStr.Len() > PGXDocs::ResourceLimits::MaxTagCharacters)
+					{
+						bTagsValid = false;
+						break;
+					}
 					if (!TagStr.IsEmpty())
 					{
 						Meta.Tags.AddUnique(TagStr);
+						if (Meta.Tags.Num() > PGXDocs::ResourceLimits::MaxTagsPerDocument)
+						{
+							bTagsValid = false;
+							break;
+						}
 					}
 				}
 			}
+			if (!bTagsValid)
+			{
+				PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Skipping chapter with invalid tag metadata in %s"), *ManifestPath);
+				continue;
+			}
+		}
+
+		if (!TryRegisterDocument(DocId, SafeFilePath))
+		{
+			continue;
 		}
 
 		DocMetadata.Add(DocId, Meta);

@@ -139,7 +139,7 @@ private:
 	FDocSystem() = default;
 
 	// EN: Parse YAML frontmatter from raw markdown / ES: Parsear frontmatter YAML del markdown crudo
-	void ParseFrontMatter(FDocDocument& Document) const;
+	bool ParseFrontMatter(FDocDocument& Document) const;
 
 	// EN: Extract title from first H1 heading / ES: Extraer titulo del primer heading H1
 	FString ExtractTitle(const FString& Markdown) const;
