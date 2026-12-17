@@ -134,6 +134,9 @@ private:
 	// EN: Parse a module.manifest.json file / ES: Parsear un archivo module.manifest.json
 	void ParseManifest(const FString& ManifestPath, const FDocRootInfo& RootInfo);
 
+	// EN: Register a bounded Markdown file in both lookup maps / ES: Registrar un Markdown limitado en ambos mapas
+	bool TryRegisterDocument(const FString& DocId, const FString& SafeAbsPath);
+
 	// EN: Check if a file should be excluded by config patterns / ES: Verificar si un archivo debe excluirse por patrones de config
 	bool ShouldExclude(const FString& FilePath) const;
 
@@ -154,6 +157,11 @@ private:
 
 	/** EN: Root tree nodes / ES: Nodos raiz del arbol */
 	TArray<TSharedPtr<FDocNode>> RootNodes;
+
+	/** EN: Aggregate resource accounting for the current rebuild / ES: Contabilidad agregada de recursos del rebuild actual */
+	int64 RegisteredMarkdownBytes = 0;
+	int32 DiscoveredManifestCount = 0;
+	int32 ScannedFilesystemEntryCount = 0;
 
 	/** EN: Registered documentation provider UObjects / ES: UObjects proveedores de documentacion registrados */
 	TArray<TWeakObjectPtr<UObject>> RegisteredProviders;

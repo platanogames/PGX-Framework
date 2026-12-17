@@ -18,6 +18,7 @@
 #include "PGXDocValidator.h"
 #include "PGXDocLinkResolver.h"
 #include "PGXDocsConfig.h"
+#include "PGXDocsResourceLimits.h"
 #include "PGXDocTypes.h"
 #include "Utils/PGXEditorPathGuard.h"
 #include "Render/SDocSlateRenderer.h"
@@ -314,6 +315,67 @@ bool FPGXDocs_Utf8HashDeterminismTest::RunTest(const FString& /*Parameters*/)
 	{
 		TestTrue(TEXT("Match snippet contains query token"), Hits[0].MatchContext.Contains(TEXT("pgxunicodetoken")));
 	}
+
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPGXDocs_ResourceLimitsTest,
+	"PGX.Docs.Stabilization.ResourceLimits",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FPGXDocs_ResourceLimitsTest::RunTest(const FString& /*Parameters*/)
+{
+	PGXDocsStabilizationTestHelpers::FScopedTempDir TempRoot(TEXT("ResourceLimits"));
+	const FString SmallDocPath = FPaths::Combine(TempRoot.DirPath, TEXT("small.md"));
+	FFileHelper::SaveStringToFile(
+		TEXT("# Small\n\nOrdinary documentation remains readable."),
+		*SmallDocPath,
+		FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+
+	FString LoadedText;
+	int64 LoadedSize = INDEX_NONE;
+	TestTrue(TEXT("A normal Markdown file loads within the production byte limit"),
+		PGXDocs::ResourceLimits::TryLoadTextFile(
+			SmallDocPath,
+			PGXDocs::ResourceLimits::MaxMarkdownFileBytes,
+			LoadedText,
+			&LoadedSize));
+	TestTrue(TEXT("The bounded reader preserves ordinary Markdown content"), LoadedText.Contains(TEXT("Ordinary documentation")));
+	TestFalse(TEXT("The bounded reader rejects a file larger than the supplied limit"),
+		PGXDocs::ResourceLimits::TryLoadTextFile(SmallDocPath, 4, LoadedText));
+
+	FDocSearchIndex Index;
+	FDocDocument OrdinaryDoc;
+	OrdinaryDoc.DocId = TEXT("test/ordinary");
+	OrdinaryDoc.ModuleId = TEXT("test");
+	OrdinaryDoc.Title = TEXT("Ordinary");
+	OrdinaryDoc.RawMarkdown = TEXT("# Ordinary\n\nSearchable content.");
+	OrdinaryDoc.PlainText = TEXT("Ordinary Searchable content.");
+	Index.IndexDocument(OrdinaryDoc);
+	TestEqual(TEXT("Ordinary bounded document remains indexable"), Index.GetIndexedCount(), 1);
+
+	FDocDocument ExcessiveTagsDoc;
+	ExcessiveTagsDoc.DocId = TEXT("test/excessive_tags");
+	ExcessiveTagsDoc.ModuleId = TEXT("test");
+	ExcessiveTagsDoc.Title = TEXT("Excessive Tags");
+	ExcessiveTagsDoc.RawMarkdown = TEXT("# Excessive Tags");
+	for (int32 IndexValue = 0; IndexValue <= PGXDocs::ResourceLimits::MaxTagsPerDocument; ++IndexValue)
+	{
+		ExcessiveTagsDoc.Tags.Add(FString::Printf(TEXT("tag-%d"), IndexValue));
+	}
+	Index.IndexDocument(ExcessiveTagsDoc);
+	TestEqual(TEXT("Document exceeding the tag limit is not indexed"), Index.GetIndexedCount(), 1);
+
+	FString ExcessiveHeadings;
+	for (int32 IndexValue = 0; IndexValue <= PGXDocs::ResourceLimits::MaxHeadingsPerDocument; ++IndexValue)
+	{
+		ExcessiveHeadings.Appendf(TEXT("# Heading %d\n"), IndexValue);
+	}
+	bool bHeadingLimitExceeded = false;
+	const TArray<FString> BoundedHeadings = FDocSearchIndex::ExtractHeadings(ExcessiveHeadings, &bHeadingLimitExceeded);
+	TestTrue(TEXT("Heading extraction reports an over-limit document"), bHeadingLimitExceeded);
+	TestEqual(TEXT("Heading extraction retains at most the configured limit"),
+		BoundedHeadings.Num(), PGXDocs::ResourceLimits::MaxHeadingsPerDocument);
 
 	return true;
 }

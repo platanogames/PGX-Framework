@@ -4,9 +4,9 @@
 #include "PGXDocValidator.h"
 #include "PGXDocRegistry.h"
 #include "PGXDocLinkResolver.h"
+#include "PGXDocsResourceLimits.h"
 #include "Utils/PGXEditorPathGuard.h"
 #include "Internationalization/Regex.h"
-#include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 
 namespace
@@ -149,6 +149,7 @@ FDocValidationReport FDocValidator::ValidateAll(const FDocRegistry& Registry, bo
 
 	TArray<FString> AllDocIds = Registry.GetAllDocIds();
 	Report.TotalDocs = AllDocIds.Num();
+	int64 ValidatedSourceBytes = 0;
 
 	for (const FString& DocId : AllDocIds)
 	{
@@ -159,16 +160,24 @@ FDocValidationReport FDocValidator::ValidateAll(const FDocRegistry& Registry, bo
 		}
 
 		FString Content;
-		if (!FFileHelper::LoadFileToString(Content, *AbsPath))
+		int64 FileSize = INDEX_NONE;
+		const int64 RemainingBytes = PGXDocs::ResourceLimits::MaxRegisteredMarkdownBytes - ValidatedSourceBytes;
+		if (RemainingBytes <= 0
+			|| !PGXDocs::ResourceLimits::TryLoadTextFile(
+				AbsPath,
+				FMath::Min(PGXDocs::ResourceLimits::MaxMarkdownFileBytes, RemainingBytes),
+				Content,
+				&FileSize))
 		{
 			FDocValidationEntry Entry;
 			Entry.DocId = DocId;
-			Entry.Message = FString::Printf(TEXT("Cannot read file: %s"), *AbsPath);
-			Entry.Type = TEXT("ReadError");
+			Entry.Message = FString::Printf(TEXT("File is unreadable or exceeds validation resource limits: %s"), *AbsPath);
+			Entry.Type = TEXT("ResourceLimitError");
 			Report.Errors.Add(Entry);
 			Report.DocsWithErrors++;
 			continue;
 		}
+		ValidatedSourceBytes += FileSize;
 
 		TArray<FDocValidationEntry> DocEntries = ValidateDocument(DocId, Content, Registry, bSandboxImagePaths);
 

@@ -55,7 +55,7 @@ public:
 	static FString StripMarkdown(const FString& Markdown);
 
 	/** EN: Extract headings from markdown / ES: Extraer headings del markdown */
-	static TArray<FString> ExtractHeadings(const FString& Markdown);
+	static TArray<FString> ExtractHeadings(const FString& Markdown, bool* bOutLimitExceeded = nullptr);
 
 	/** EN: Compute a deterministic UTF-8 hash for content comparison / ES: Computar un hash UTF-8 determinista para comparacion */
 	static uint64 ComputeHash(const FString& Content);
@@ -76,6 +76,10 @@ private:
 		int64 ModifiedTimeUtc = 0;
 	};
 
+	/** EN: Estimate retained FString storage for aggregate accounting / ES: Estimar almacenamiento FString retenido */
+	static int64 CalculateEntryTextBytes(const FIndexEntry& Entry);
+
 	/** EN: All indexed entries / ES: Todas las entradas indexadas */
 	TMap<FString, FIndexEntry> IndexEntries;
+	int64 IndexedTextBytes = 0;
 };
