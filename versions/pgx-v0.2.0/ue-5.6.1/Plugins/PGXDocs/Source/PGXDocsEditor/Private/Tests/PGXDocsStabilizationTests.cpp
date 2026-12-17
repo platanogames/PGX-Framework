@@ -254,6 +254,129 @@ bool FPGXDocs_PathTraversalRejectionTest::RunTest(const FString& /*Parameters*/)
 	}
 	TestTrue(TEXT("Validator detects sandboxed image traversal violation"), bFoundEscapingImageError);
 
+	// Manifest resource limits reject abusive inputs while preserving values at each boundary.
+	constexpr int32 MaxManifestBytes = 1024 * 1024;
+	constexpr int32 MaxManifestChapters = 1024;
+	constexpr int32 MaxChapterIdUtf8Bytes = 1024;
+	constexpr int32 MaxChapterIdSegments = 64;
+
+	auto InitializeRegistryForRoot = [](FDocRegistry& Registry, const FString& RootPath)
+	{
+		FPGXDocsConfigSnapshot Snapshot;
+		Snapshot.bIncludeProjectDocs = false;
+		Snapshot.bIncludePluginDocs = false;
+		Snapshot.AdditionalDocRoots.Add(RootPath);
+		Registry.Initialize(Snapshot);
+	};
+
+	const FString IdLimitsRoot = FPaths::Combine(TempRoot.DirPath, TEXT("ManifestIdLimits"));
+	IFileManager::Get().MakeDirectory(*IdLimitsRoot, true);
+	for (const TCHAR* FileName : { TEXT("depth_ok.md"), TEXT("depth_over.md"), TEXT("bytes_ok.md"), TEXT("bytes_over.md") })
+	{
+		FFileHelper::SaveStringToFile(TEXT("# Limit test\n"), *FPaths::Combine(IdLimitsRoot, FileName),
+			FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+	}
+
+	TArray<FString> MaxDepthParts;
+	TArray<FString> OverDepthParts;
+	for (int32 Index = 0; Index < MaxChapterIdSegments; ++Index)
+	{
+		MaxDepthParts.Add(FString::Printf(TEXT("s%d"), Index));
+	}
+	OverDepthParts = MaxDepthParts;
+	OverDepthParts.Add(TEXT("overflow"));
+	const FString MaxDepthId = FString::Join(MaxDepthParts, TEXT("/"));
+	const FString OverDepthId = FString::Join(OverDepthParts, TEXT("/"));
+	const FString MaxByteId = FString::ChrN(MaxChapterIdUtf8Bytes, TEXT('a'));
+	const FString OverByteId = FString::ChrN(MaxChapterIdUtf8Bytes + 1, TEXT('b'));
+	const FString IdLimitsManifest = FString::Printf(
+		TEXT("{\"module_id\":\"manifest_id_limits\",\"chapters\":[")
+		TEXT("{\"id\":\"%s\",\"file\":\"depth_ok.md\"},")
+		TEXT("{\"id\":\"%s\",\"file\":\"depth_over.md\"},")
+		TEXT("{\"id\":\"%s\",\"file\":\"bytes_ok.md\"},")
+		TEXT("{\"id\":\"%s\",\"file\":\"bytes_over.md\"}]}"),
+		*MaxDepthId, *OverDepthId, *MaxByteId, *OverByteId);
+	FFileHelper::SaveStringToFile(IdLimitsManifest, *FPaths::Combine(IdLimitsRoot, TEXT("module.manifest.json")),
+		FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+
+	FDocRegistry IdLimitsRegistry;
+	InitializeRegistryForRoot(IdLimitsRegistry, IdLimitsRoot);
+	TestFalse(TEXT("Chapter ID at 64 segments remains registered"),
+		IdLimitsRegistry.ResolveDocId(TEXT("manifest_id_limits/") + MaxDepthId).IsEmpty());
+	TestTrue(TEXT("Chapter ID above 64 segments is rejected"),
+		IdLimitsRegistry.ResolveDocId(TEXT("manifest_id_limits/") + OverDepthId).IsEmpty());
+	TestFalse(TEXT("Chapter ID at 1024 UTF-8 bytes remains registered"),
+		IdLimitsRegistry.ResolveDocId(TEXT("manifest_id_limits/") + MaxByteId).IsEmpty());
+	TestTrue(TEXT("Chapter ID above 1024 UTF-8 bytes is rejected"),
+		IdLimitsRegistry.ResolveDocId(TEXT("manifest_id_limits/") + OverByteId).IsEmpty());
+
+	auto BuildChapterCountManifest = [](const FString& ModuleId, int32 ChapterCount)
+	{
+		FString Json = FString::Printf(TEXT("{\"module_id\":\"%s\",\"chapters\":["), *ModuleId);
+		for (int32 Index = 0; Index < ChapterCount; ++Index)
+		{
+			if (Index > 0)
+			{
+				Json.AppendChar(TEXT(','));
+			}
+			Json += FString::Printf(TEXT("{\"id\":\"chapter_%d\",\"file\":\"shared.md\"}"), Index);
+		}
+		Json += TEXT("]}");
+		return Json;
+	};
+
+	const FString ChapterLimitRoot = FPaths::Combine(TempRoot.DirPath, TEXT("ManifestChapterLimit"));
+	IFileManager::Get().MakeDirectory(*ChapterLimitRoot, true);
+	FFileHelper::SaveStringToFile(TEXT("# Shared\n"), *FPaths::Combine(ChapterLimitRoot, TEXT("shared.md")),
+		FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+	FFileHelper::SaveStringToFile(BuildChapterCountManifest(TEXT("manifest_chapters_ok"), MaxManifestChapters),
+		*FPaths::Combine(ChapterLimitRoot, TEXT("module.manifest.json")), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+	FDocRegistry ChapterLimitRegistry;
+	InitializeRegistryForRoot(ChapterLimitRegistry, ChapterLimitRoot);
+	TestFalse(TEXT("Manifest at 1024 chapters remains registered"),
+		ChapterLimitRegistry.ResolveDocId(TEXT("manifest_chapters_ok/chapter_0")).IsEmpty());
+
+	const FString ChapterOverRoot = FPaths::Combine(TempRoot.DirPath, TEXT("ManifestChapterOver"));
+	IFileManager::Get().MakeDirectory(*ChapterOverRoot, true);
+	FFileHelper::SaveStringToFile(TEXT("# Shared\n"), *FPaths::Combine(ChapterOverRoot, TEXT("shared.md")),
+		FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+	FFileHelper::SaveStringToFile(BuildChapterCountManifest(TEXT("manifest_chapters_over"), MaxManifestChapters + 1),
+		*FPaths::Combine(ChapterOverRoot, TEXT("module.manifest.json")), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+	FDocRegistry ChapterOverRegistry;
+	InitializeRegistryForRoot(ChapterOverRegistry, ChapterOverRoot);
+	TestTrue(TEXT("Manifest above 1024 chapters is rejected before registration"),
+		ChapterOverRegistry.ResolveDocId(TEXT("manifest_chapters_over/chapter_0")).IsEmpty());
+
+	auto BuildSizedManifest = [](const FString& ModuleId, int32 TargetBytes)
+	{
+		FString Json = FString::Printf(
+			TEXT("{\"module_id\":\"%s\",\"chapters\":[{\"id\":\"doc\",\"file\":\"doc.md\"}]}"), *ModuleId);
+		Json += FString::ChrN(TargetBytes - Json.Len(), TEXT(' '));
+		return Json;
+	};
+
+	const FString ByteLimitRoot = FPaths::Combine(TempRoot.DirPath, TEXT("ManifestByteLimit"));
+	IFileManager::Get().MakeDirectory(*ByteLimitRoot, true);
+	FFileHelper::SaveStringToFile(TEXT("# Doc\n"), *FPaths::Combine(ByteLimitRoot, TEXT("doc.md")),
+		FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+	FFileHelper::SaveStringToFile(BuildSizedManifest(TEXT("manifest_bytes_ok"), MaxManifestBytes),
+		*FPaths::Combine(ByteLimitRoot, TEXT("module.manifest.json")), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+	FDocRegistry ByteLimitRegistry;
+	InitializeRegistryForRoot(ByteLimitRegistry, ByteLimitRoot);
+	TestFalse(TEXT("Manifest at one MiB remains registered"),
+		ByteLimitRegistry.ResolveDocId(TEXT("manifest_bytes_ok/doc")).IsEmpty());
+
+	const FString ByteOverRoot = FPaths::Combine(TempRoot.DirPath, TEXT("ManifestByteOver"));
+	IFileManager::Get().MakeDirectory(*ByteOverRoot, true);
+	FFileHelper::SaveStringToFile(TEXT("# Doc\n"), *FPaths::Combine(ByteOverRoot, TEXT("doc.md")),
+		FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+	FFileHelper::SaveStringToFile(BuildSizedManifest(TEXT("manifest_bytes_over"), MaxManifestBytes + 1),
+		*FPaths::Combine(ByteOverRoot, TEXT("module.manifest.json")), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+	FDocRegistry ByteOverRegistry;
+	InitializeRegistryForRoot(ByteOverRegistry, ByteOverRoot);
+	TestTrue(TEXT("Manifest above one MiB is rejected before registration"),
+		ByteOverRegistry.ResolveDocId(TEXT("manifest_bytes_over/doc")).IsEmpty());
+
 	return true;
 }
 

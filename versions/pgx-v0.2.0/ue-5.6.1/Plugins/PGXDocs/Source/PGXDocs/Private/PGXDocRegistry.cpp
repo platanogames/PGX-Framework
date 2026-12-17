@@ -11,11 +11,52 @@
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "Serialization/Archive.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 
 namespace
 {
+	constexpr int64 MaxManifestBytes = 1024 * 1024;
+	constexpr int32 MaxManifestChapters = 1024;
+	constexpr int32 MaxChapterIdUtf8Bytes = 1024;
+	constexpr int32 MaxChapterIdSegments = 64;
+
+	bool LoadBoundedManifest(const FString& ManifestPath, FString& OutJson, FString& OutError)
+	{
+		OutJson.Reset();
+		OutError.Reset();
+
+		TUniquePtr<FArchive> ManifestReader(IFileManager::Get().CreateFileReader(*ManifestPath));
+		if (!ManifestReader)
+		{
+			OutError = TEXT("Manifest file could not be opened.");
+			return false;
+		}
+
+		const int64 ManifestBytes = ManifestReader->TotalSize();
+		if (ManifestBytes < 0)
+		{
+			OutError = TEXT("Manifest file size could not be determined.");
+			return false;
+		}
+		if (ManifestBytes > MaxManifestBytes)
+		{
+			OutError = FString::Printf(
+				TEXT("Manifest is %lld bytes; the maximum is %lld bytes."),
+				ManifestBytes,
+				MaxManifestBytes);
+			return false;
+		}
+		if (!FFileHelper::LoadFileToString(OutJson, *ManifestReader))
+		{
+			OutError = TEXT("Manifest file could not be read.");
+			return false;
+		}
+
+		return true;
+	}
+
 	FString NormalizeCanonicalDirectory(const FString& InPath)
 	{
 		if (InPath.IsEmpty())
@@ -243,7 +284,8 @@ void FDocRegistry::DiscoverRootAndSubManifests(
 		// EN: Peek module_id/title/order from manifest if valid
 		// ES: Leer module_id/title/order del manifest si son validos
 		FString JsonStr;
-		if (FFileHelper::LoadFileToString(JsonStr, *SafeManifestPath))
+		FString ManifestLoadError;
+		if (LoadBoundedManifest(SafeManifestPath, JsonStr, ManifestLoadError))
 		{
 			TSharedPtr<FJsonObject> JsonObj;
 			TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(JsonStr);
@@ -269,6 +311,10 @@ void FDocRegistry::DiscoverRootAndSubManifests(
 					ManifestRoot.Priority = static_cast<int32>(OrderVal);
 				}
 			}
+		}
+		else
+		{
+			PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Rejected manifest '%s': %s"), *SafeManifestPath, *ManifestLoadError);
 		}
 
 		AddUniqueDocRoot(MoveTemp(ManifestRoot), SeenPaths, SeenModuleIds);
@@ -604,8 +650,10 @@ void FDocRegistry::ScanRoot(const FDocRootInfo& RootInfo)
 void FDocRegistry::ParseManifest(const FString& ManifestPath, const FDocRootInfo& RootInfo)
 {
 	FString JsonStr;
-	if (!FFileHelper::LoadFileToString(JsonStr, *ManifestPath))
+	FString ManifestLoadError;
+	if (!LoadBoundedManifest(ManifestPath, JsonStr, ManifestLoadError))
 	{
+		PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Rejected manifest '%s': %s"), *ManifestPath, *ManifestLoadError);
 		return;
 	}
 
@@ -664,6 +712,12 @@ void FDocRegistry::ParseManifest(const FString& ManifestPath, const FDocRootInfo
 	{
 		return;
 	}
+	if (Chapters->Num() > MaxManifestChapters)
+	{
+		PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Manifest '%s' has %d chapters; the maximum is %d"),
+			*ManifestPath, Chapters->Num(), MaxManifestChapters);
+		return;
+	}
 
 	FDocRootInfo EffectiveRootInfo = RootInfo;
 	EffectiveRootInfo.ModuleId = ManifestModuleId;
@@ -695,12 +749,28 @@ void FDocRegistry::ParseManifest(const FString& ManifestPath, const FDocRootInfo
 
 		ChapterId = ChapterId.TrimStartAndEnd();
 		ChapterFile = ChapterFile.TrimStartAndEnd();
+		const FTCHARToUTF8 ChapterIdUtf8(*ChapterId);
+		if (ChapterIdUtf8.Length() > MaxChapterIdUtf8Bytes)
+		{
+			PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Rejected chapter id in %s because it exceeds %d UTF-8 bytes"),
+				*ManifestPath, MaxChapterIdUtf8Bytes);
+			continue;
+		}
 
 		FString CleanChapterId;
 		FString GuardErr;
 		if (!FPGXEditorPathGuard::SanitizeRelativeSubPath(ChapterId, CleanChapterId, &GuardErr))
 		{
 			PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Rejected unsafe chapter id '%s' in %s: %s"), *ChapterId, *ManifestPath, *GuardErr);
+			continue;
+		}
+
+		TArray<FString> ChapterIdParts;
+		CleanChapterId.ParseIntoArray(ChapterIdParts, TEXT("/"));
+		if (ChapterIdParts.Num() > MaxChapterIdSegments)
+		{
+			PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Rejected chapter id '%s' in %s because it has %d segments; the maximum is %d"),
+				*ChapterId, *ManifestPath, ChapterIdParts.Num(), MaxChapterIdSegments);
 			continue;
 		}
 
@@ -784,8 +854,6 @@ void FDocRegistry::ParseManifest(const FString& ManifestPath, const FDocRootInfo
 			RootNode->Tags = ManifestTags;
 		}
 
-		TArray<FString> ChapterIdParts;
-		CleanChapterId.ParseIntoArray(ChapterIdParts, TEXT("/"));
 		TSharedPtr<FDocNode> ParentNode = RootNode;
 		FString CurrentFolderId = ManifestModuleId;
 
@@ -933,26 +1001,33 @@ bool FDocRegistry::ShouldExclude(const FString& FilePath) const
 
 void FDocRegistry::SortTree(TArray<TSharedPtr<FDocNode>>& Nodes)
 {
-	Nodes.Sort([](const TSharedPtr<FDocNode>& A, const TSharedPtr<FDocNode>& B)
-	{
-		const bool bAIsFolder = A->DocId.IsEmpty();
-		const bool bBIsFolder = B->DocId.IsEmpty();
-		if (bAIsFolder != bBIsFolder)
-		{
-			return bAIsFolder;
-		}
-		if (A->Order != B->Order)
-		{
-			return A->Order < B->Order;
-		}
-		return A->Title < B->Title;
-	});
+	TArray<TArray<TSharedPtr<FDocNode>>*> PendingNodeArrays;
+	PendingNodeArrays.Add(&Nodes);
 
-	for (TSharedPtr<FDocNode>& Node : Nodes)
+	while (!PendingNodeArrays.IsEmpty())
 	{
-		if (Node.IsValid() && Node->Children.Num() > 0)
+		TArray<TSharedPtr<FDocNode>>* CurrentNodes = PendingNodeArrays.Pop(EAllowShrinking::No);
+		CurrentNodes->Sort([](const TSharedPtr<FDocNode>& A, const TSharedPtr<FDocNode>& B)
 		{
-			SortTree(Node->Children);
+			const bool bAIsFolder = A->DocId.IsEmpty();
+			const bool bBIsFolder = B->DocId.IsEmpty();
+			if (bAIsFolder != bBIsFolder)
+			{
+				return bAIsFolder;
+			}
+			if (A->Order != B->Order)
+			{
+				return A->Order < B->Order;
+			}
+			return A->Title < B->Title;
+		});
+
+		for (TSharedPtr<FDocNode>& Node : *CurrentNodes)
+		{
+			if (Node.IsValid() && Node->Children.Num() > 0)
+			{
+				PendingNodeArrays.Add(&Node->Children);
+			}
 		}
 	}
 }
