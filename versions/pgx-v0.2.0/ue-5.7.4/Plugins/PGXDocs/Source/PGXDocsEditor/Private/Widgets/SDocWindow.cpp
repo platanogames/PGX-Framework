@@ -28,11 +28,105 @@
 #include "Styling/AppStyle.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
+#include "Misc/Guid.h"
 #include "Misc/Paths.h"
 #include "Modules/ModuleManager.h"
 #include "JsonObjectConverter.h"
 
 #define LOCTEXT_NAMESPACE "PGXDocs"
+
+namespace
+{
+	void SetValidationReportError(FString* OutError, const FString& Message)
+	{
+		if (OutError)
+		{
+			*OutError = Message;
+		}
+	}
+}
+
+bool FPGXDocsValidationReportWriter::ResolveReportPath(
+	const FString& ConfiguredPath,
+	FString& OutReportPath,
+	FString* OutError)
+{
+	OutReportPath.Reset();
+	if (OutError)
+	{
+		OutError->Reset();
+	}
+
+	FString RelativePath = ConfiguredPath;
+	RelativePath.ReplaceInline(TEXT("\\"), TEXT("/"));
+
+	// Preserve the historical default while treating every configured path as relative to Saved/PGXDocs.
+	const FString LegacyPrefix = TEXT("Saved/PGXDocs/");
+	if (RelativePath.StartsWith(LegacyPrefix, ESearchCase::IgnoreCase))
+	{
+		RelativePath.RightChopInline(LegacyPrefix.Len());
+	}
+
+	FString SafeRelativePath;
+	if (!FPGXEditorPathGuard::SanitizeRelativeSubPath(RelativePath, SafeRelativePath, OutError))
+	{
+		return false;
+	}
+
+	if (!FPaths::GetExtension(SafeRelativePath).Equals(TEXT("json"), ESearchCase::IgnoreCase))
+	{
+		SetValidationReportError(OutError, TEXT("Validation report path must use a .json extension."));
+		return false;
+	}
+
+	const FString ReportRoot = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("PGXDocs"));
+	const FString CandidatePath = FPaths::Combine(ReportRoot, SafeRelativePath);
+	if (!FPGXEditorPathGuard::IsPathStrictlyUnderRoot(CandidatePath, ReportRoot, OutReportPath, OutError))
+	{
+		return false;
+	}
+
+	return true;
+}
+
+bool FPGXDocsValidationReportWriter::WriteJsonReport(
+	const FString& ConfiguredPath,
+	const FString& JsonOutput,
+	FString& OutReportPath,
+	FString* OutError)
+{
+	if (!ResolveReportPath(ConfiguredPath, OutReportPath, OutError))
+	{
+		return false;
+	}
+
+	IFileManager& FileManager = IFileManager::Get();
+	const FString ParentDirectory = FPaths::GetPath(OutReportPath);
+	if (!FileManager.MakeDirectory(*ParentDirectory, true) && !FileManager.DirectoryExists(*ParentDirectory))
+	{
+		SetValidationReportError(OutError, FString::Printf(
+			TEXT("Failed to create validation report directory '%s'."), *ParentDirectory));
+		return false;
+	}
+
+	const FString TempPath = FString::Printf(TEXT("%s.%s.tmp"),
+		*OutReportPath, *FGuid::NewGuid().ToString(EGuidFormats::Digits));
+	if (!FFileHelper::SaveStringToFile(JsonOutput, *TempPath, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
+	{
+		FileManager.Delete(*TempPath, false, true);
+		SetValidationReportError(OutError, TEXT("Failed to write the temporary validation report."));
+		return false;
+	}
+
+	if (!FileManager.Move(*OutReportPath, *TempPath, true, false))
+	{
+		FileManager.Delete(*TempPath, false, true);
+		SetValidationReportError(OutError, TEXT("Failed to atomically replace the validation report."));
+		return false;
+	}
+
+	return true;
+}
 
 SDocWindow::~SDocWindow()
 {
@@ -483,30 +577,20 @@ FDocValidationReport SDocWindow::RunValidation()
 	const FPGXDocsConfigSnapshot& Snapshot = DocSystem.GetConfigSnapshot();
 	if (!Snapshot.ValidationReportPath.IsEmpty())
 	{
-		const FString CandidatePath = FPaths::IsRelative(Snapshot.ValidationReportPath)
-			? (FPaths::ProjectDir() / Snapshot.ValidationReportPath)
-			: Snapshot.ValidationReportPath;
-
-		FString GuardedPath;
-		FString GuardError;
-		if (!FPGXEditorPathGuard::IsPathStrictlyUnderRoot(CandidatePath, FPaths::ProjectDir(), GuardedPath, &GuardError))
-		{
-			PGX_LOG_ERROR(LogPGXDocs, TEXT("PGXDocs: Rejected ValidationReportPath '%s': %s"),
-				*Snapshot.ValidationReportPath, *GuardError);
-			return Report;
-		}
-
 		FString JsonOutput;
 		if (FJsonObjectConverter::UStructToJsonObjectString(FDocValidationReport::StaticStruct(), &Report, JsonOutput, 0, 0))
 		{
-			IFileManager::Get().MakeDirectory(*FPaths::GetPath(GuardedPath), true);
-			if (FFileHelper::SaveStringToFile(JsonOutput, *GuardedPath, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
+			FString ReportPath;
+			FString WriteError;
+			if (FPGXDocsValidationReportWriter::WriteJsonReport(
+				Snapshot.ValidationReportPath, JsonOutput, ReportPath, &WriteError))
 			{
-				PGX_LOG_INFO(LogPGXDocs, TEXT("PGXDocs: Validation report exported to %s"), *GuardedPath);
+				PGX_LOG_INFO(LogPGXDocs, TEXT("PGXDocs: Validation report exported to %s"), *ReportPath);
 			}
 			else
 			{
-				PGX_LOG_ERROR(LogPGXDocs, TEXT("PGXDocs: Failed to export validation report to %s"), *GuardedPath);
+				PGX_LOG_ERROR(LogPGXDocs, TEXT("PGXDocs: Rejected or failed ValidationReportPath '%s': %s"),
+					*Snapshot.ValidationReportPath, *WriteError);
 			}
 		}
 		else
