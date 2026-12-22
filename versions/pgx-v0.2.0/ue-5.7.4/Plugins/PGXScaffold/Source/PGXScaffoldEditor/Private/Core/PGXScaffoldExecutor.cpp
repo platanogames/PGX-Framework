@@ -118,13 +118,36 @@ FPGXScaffoldExecutionResult FPGXScaffoldExecutor::Execute(
 	const FString& ContentRootOverride)
 {
 	FExecutionTrackState TrackState;
-	TrackState.ContentRoot = ContentRootOverride.TrimStartAndEnd().IsEmpty()
+	const bool bUseProjectContentRoot = ContentRootOverride.TrimStartAndEnd().IsEmpty();
+	TrackState.ContentRoot = bUseProjectContentRoot
 		? FPaths::ConvertRelativePathToFull(FPaths::ProjectContentDir())
 		: FPaths::ConvertRelativePathToFull(ContentRootOverride);
 	FPaths::NormalizeDirectoryName(TrackState.ContentRoot);
+	TrackState.WriteAuthorizationRoot = bUseProjectContentRoot
+		? FPaths::ConvertRelativePathToFull(FPaths::ProjectDir())
+		: TrackState.ContentRoot;
+	FPaths::NormalizeDirectoryName(TrackState.WriteAuthorizationRoot);
 
 	FPGXScaffoldExecutionResult Result;
 	Result.Status = EPGXScaffoldOperationStatus::Executing;
+
+	if (bUseProjectContentRoot)
+	{
+		FString GuardedContentRoot;
+		FString RootError;
+		if (!FPGXEditorPathGuard::IsWritePathStrictlyUnderRoot(
+			TrackState.ContentRoot,
+			TrackState.WriteAuthorizationRoot,
+			GuardedContentRoot,
+			&RootError))
+		{
+			PGX_LOG_ERROR(LogPGXScaffold, TEXT("FPGXScaffoldExecutor: Project content root rejected by path guard: %s"), *RootError);
+			Result.Status = EPGXScaffoldOperationStatus::Failed;
+			Result.Plan = Plan;
+			return Result;
+		}
+		TrackState.ContentRoot = GuardedContentRoot;
+	}
 
 	const double StartTime = FPlatformTime::Seconds();
 	const int32 TotalSteps = Plan.Steps.Num();
@@ -252,22 +275,40 @@ FPGXScaffoldExecutor::EStepOutcome FPGXScaffoldExecutor::ExecuteStep(
 	}
 	else
 	{
-		const FString DiskPath = FPaths::Combine(FPaths::GetPath(NormAbsPath), AssetName + FPackageName::GetAssetPackageExtension());
-
-		switch (Step.ActionType)
+		FString RevalidatedAbsPath;
+		if (!FPGXEditorPathGuard::IsWritePathStrictlyUnderRoot(
+			NormAbsPath,
+			TrackState.WriteAuthorizationRoot,
+			RevalidatedAbsPath,
+			&PathError))
 		{
-		case EPGXScaffoldActionType::CreateFolder:
-			Outcome = ExecuteCreateFolder(Step, NormAbsPath, TrackState);
-			break;
-		case EPGXScaffoldActionType::CreateDataAsset:
-			Outcome = ExecuteCreateDataAsset(Step, PackageFolder, AssetName, LongPackageName, DiskPath, TrackState);
-			break;
-		case EPGXScaffoldActionType::CreateBlueprint:
-			Outcome = ExecuteCreateBlueprint(Step, PackageFolder, AssetName, LongPackageName, DiskPath, TrackState);
-			break;
-		default:
+			PGX_LOG_ERROR(LogPGXScaffold, TEXT("  Step %d physical path rejected before execution (%s): %s"),
+				Step.StepIndex, *NormAbsPath, *PathError);
+			Step.Status = EPGXScaffoldStepStatus::Failed;
 			Outcome = EStepOutcome::Failed;
-			break;
+		}
+		else
+		{
+			NormAbsPath = RevalidatedAbsPath;
+			const FString DiskPath = FPaths::Combine(
+				FPaths::GetPath(NormAbsPath),
+				AssetName + FPackageName::GetAssetPackageExtension());
+
+			switch (Step.ActionType)
+			{
+			case EPGXScaffoldActionType::CreateFolder:
+				Outcome = ExecuteCreateFolder(Step, NormAbsPath, TrackState);
+				break;
+			case EPGXScaffoldActionType::CreateDataAsset:
+				Outcome = ExecuteCreateDataAsset(Step, PackageFolder, AssetName, LongPackageName, DiskPath, TrackState);
+				break;
+			case EPGXScaffoldActionType::CreateBlueprint:
+				Outcome = ExecuteCreateBlueprint(Step, PackageFolder, AssetName, LongPackageName, DiskPath, TrackState);
+				break;
+			default:
+				Outcome = EStepOutcome::Failed;
+				break;
+			}
 		}
 	}
 
@@ -327,6 +368,19 @@ FPGXScaffoldExecutor::EStepOutcome FPGXScaffoldExecutor::ExecuteCreateFolder(
 	for (const FString& Segment : Segments)
 	{
 		Cursor = FPaths::Combine(Cursor, Segment);
+		FString GuardedCursor;
+		FString PathError;
+		if (!FPGXEditorPathGuard::IsWritePathStrictlyUnderRoot(
+			Cursor,
+			TrackState.WriteAuthorizationRoot,
+			GuardedCursor,
+			&PathError))
+		{
+			PGX_LOG_ERROR(LogPGXScaffold, TEXT("  Folder path became unsafe before creation (%s): %s"), *Cursor, *PathError);
+			return EStepOutcome::Failed;
+		}
+		Cursor = GuardedCursor;
+
 		if (!IFileManager::Get().DirectoryExists(*Cursor))
 		{
 			if (!IFileManager::Get().MakeDirectory(*Cursor, /*Tree=*/false))
@@ -350,7 +404,19 @@ FPGXScaffoldExecutor::EStepOutcome FPGXScaffoldExecutor::ExecuteCreateDataAsset(
 	const FString& DiskPath,
 	FExecutionTrackState& TrackState)
 {
-	if (DoesAssetExistByPackageOrDisk(LongPackageName, AssetName, DiskPath))
+	FString GuardedDiskPath;
+	FString PathError;
+	if (!FPGXEditorPathGuard::IsWritePathStrictlyUnderRoot(
+		DiskPath,
+		TrackState.WriteAuthorizationRoot,
+		GuardedDiskPath,
+		&PathError))
+	{
+		PGX_LOG_ERROR(LogPGXScaffold, TEXT("  DataAsset disk path rejected by path guard (%s): %s"), *DiskPath, *PathError);
+		return EStepOutcome::Failed;
+	}
+
+	if (DoesAssetExistByPackageOrDisk(LongPackageName, AssetName, GuardedDiskPath))
 	{
 		return EStepOutcome::Skipped;
 	}
@@ -364,7 +430,7 @@ FPGXScaffoldExecutor::EStepOutcome FPGXScaffoldExecutor::ExecuteCreateDataAsset(
 	}
 
 	// Ensure containing folder exists and record any newly created intermediates for rollback
-	const FString ParentFolderDisk = FPaths::GetPath(DiskPath);
+	const FString ParentFolderDisk = FPaths::GetPath(GuardedDiskPath);
 	if (!ParentFolderDisk.IsEmpty() && !IFileManager::Get().DirectoryExists(*ParentFolderDisk))
 	{
 		FPGXScaffoldPlanStep FolderScratch;
@@ -395,20 +461,32 @@ FPGXScaffoldExecutor::EStepOutcome FPGXScaffoldExecutor::ExecuteCreateDataAsset(
 
 	TrackState.CreatedObjects.Add(NewAsset);
 	TrackState.CreatedLongPackageNames.Add(Package->GetName());
-	TrackState.CreatedAssetDiskPaths.Add(DiskPath);
+	TrackState.CreatedAssetDiskPaths.Add(GuardedDiskPath);
 
 	Package->MarkPackageDirty();
 
 	FSavePackageArgs SaveArgs;
 	SaveArgs.TopLevelFlags = RF_Public | RF_Standalone;
 	SaveArgs.Error = GError;
-	if (!UPackage::SavePackage(Package, NewAsset, *DiskPath, SaveArgs))
+
+	FString RevalidatedDiskPath;
+	if (!FPGXEditorPathGuard::IsWritePathStrictlyUnderRoot(
+		GuardedDiskPath,
+		TrackState.WriteAuthorizationRoot,
+		RevalidatedDiskPath,
+		&PathError))
 	{
-		PGX_LOG_ERROR(LogPGXScaffold, TEXT("  Failed to save DataAsset package to disk: %s"), *DiskPath);
+		PGX_LOG_ERROR(LogPGXScaffold, TEXT("  DataAsset disk path became unsafe before save: %s"), *PathError);
 		return EStepOutcome::Failed;
 	}
 
-	MarkForSourceControl(DiskPath);
+	if (!UPackage::SavePackage(Package, NewAsset, *RevalidatedDiskPath, SaveArgs))
+	{
+		PGX_LOG_ERROR(LogPGXScaffold, TEXT("  Failed to save DataAsset package to disk: %s"), *RevalidatedDiskPath);
+		return EStepOutcome::Failed;
+	}
+
+	MarkForSourceControl(RevalidatedDiskPath);
 	PGX_LOG_VERBOSE(LogPGXScaffold, TEXT("  Created DataAsset: %s (%s)"), *AssetName, *AssetClass->GetName());
 	return EStepOutcome::Completed;
 }
@@ -421,7 +499,19 @@ FPGXScaffoldExecutor::EStepOutcome FPGXScaffoldExecutor::ExecuteCreateBlueprint(
 	const FString& DiskPath,
 	FExecutionTrackState& TrackState)
 {
-	if (DoesAssetExistByPackageOrDisk(LongPackageName, AssetName, DiskPath))
+	FString GuardedDiskPath;
+	FString PathError;
+	if (!FPGXEditorPathGuard::IsWritePathStrictlyUnderRoot(
+		DiskPath,
+		TrackState.WriteAuthorizationRoot,
+		GuardedDiskPath,
+		&PathError))
+	{
+		PGX_LOG_ERROR(LogPGXScaffold, TEXT("  Blueprint disk path rejected by path guard (%s): %s"), *DiskPath, *PathError);
+		return EStepOutcome::Failed;
+	}
+
+	if (DoesAssetExistByPackageOrDisk(LongPackageName, AssetName, GuardedDiskPath))
 	{
 		return EStepOutcome::Skipped;
 	}
@@ -440,7 +530,7 @@ FPGXScaffoldExecutor::EStepOutcome FPGXScaffoldExecutor::ExecuteCreateBlueprint(
 		return EStepOutcome::Failed;
 	}
 
-	const FString ParentFolderDisk = FPaths::GetPath(DiskPath);
+	const FString ParentFolderDisk = FPaths::GetPath(GuardedDiskPath);
 	if (!ParentFolderDisk.IsEmpty() && !IFileManager::Get().DirectoryExists(*ParentFolderDisk))
 	{
 		FPGXScaffoldPlanStep FolderScratch;
@@ -476,18 +566,30 @@ FPGXScaffoldExecutor::EStepOutcome FPGXScaffoldExecutor::ExecuteCreateBlueprint(
 
 	TrackState.CreatedObjects.Add(NewBP);
 	TrackState.CreatedLongPackageNames.Add(Package->GetName());
-	TrackState.CreatedAssetDiskPaths.Add(DiskPath);
+	TrackState.CreatedAssetDiskPaths.Add(GuardedDiskPath);
 
 	FSavePackageArgs SaveArgs;
 	SaveArgs.TopLevelFlags = RF_Public | RF_Standalone;
 	SaveArgs.Error = GError;
-	if (!UPackage::SavePackage(Package, NewBP, *DiskPath, SaveArgs))
+
+	FString RevalidatedDiskPath;
+	if (!FPGXEditorPathGuard::IsWritePathStrictlyUnderRoot(
+		GuardedDiskPath,
+		TrackState.WriteAuthorizationRoot,
+		RevalidatedDiskPath,
+		&PathError))
 	{
-		PGX_LOG_ERROR(LogPGXScaffold, TEXT("  Failed to save Blueprint package to disk: %s"), *DiskPath);
+		PGX_LOG_ERROR(LogPGXScaffold, TEXT("  Blueprint disk path became unsafe before save: %s"), *PathError);
 		return EStepOutcome::Failed;
 	}
 
-	MarkForSourceControl(DiskPath);
+	if (!UPackage::SavePackage(Package, NewBP, *RevalidatedDiskPath, SaveArgs))
+	{
+		PGX_LOG_ERROR(LogPGXScaffold, TEXT("  Failed to save Blueprint package to disk: %s"), *RevalidatedDiskPath);
+		return EStepOutcome::Failed;
+	}
+
+	MarkForSourceControl(RevalidatedDiskPath);
 	PGX_LOG_VERBOSE(LogPGXScaffold, TEXT("  Created Blueprint: %s (parent: %s)"), *AssetName, *ParentClass->GetName());
 	return EStepOutcome::Completed;
 }
@@ -565,7 +667,7 @@ void FPGXScaffoldExecutor::RollbackCreated(FScopedTransaction& Transaction, FExe
 	for (const FString& DiskPath : TrackState.CreatedAssetDiskPaths)
 	{
 		FString NormDiskPath;
-		if (FPGXEditorPathGuard::IsPathStrictlyUnderRoot(DiskPath, TrackState.ContentRoot, NormDiskPath, nullptr, false) &&
+		if (FPGXEditorPathGuard::IsWritePathStrictlyUnderRoot(DiskPath, TrackState.WriteAuthorizationRoot, NormDiskPath, nullptr, false) &&
 			IFileManager::Get().FileExists(*NormDiskPath))
 		{
 			IFileManager::Get().Delete(*NormDiskPath, /*RequireExists=*/false, /*EvenReadOnly=*/true);
@@ -577,7 +679,7 @@ void FPGXScaffoldExecutor::RollbackCreated(FScopedTransaction& Transaction, FExe
 	{
 		const FString& DirPath = TrackState.CreatedFolders[i];
 		FString NormDirPath;
-		if (!FPGXEditorPathGuard::IsPathStrictlyUnderRoot(DirPath, TrackState.ContentRoot, NormDirPath, nullptr, false))
+		if (!FPGXEditorPathGuard::IsWritePathStrictlyUnderRoot(DirPath, TrackState.WriteAuthorizationRoot, NormDirPath, nullptr, false))
 		{
 			continue;
 		}

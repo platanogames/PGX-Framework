@@ -113,12 +113,6 @@ FString FPGXScaffoldLogger::EndSession(const FPGXScaffoldExecutionResult& Result
 	// EN: Write to disk safely using FPGXEditorPathGuard
 	// ES: Escribir a disco de forma segura usando FPGXEditorPathGuard
 	const FString LogDir = FPaths::ConvertRelativePathToFull(GetLogDirectory());
-	if (!IFileManager::Get().MakeDirectory(*LogDir, true))
-	{
-		PGX_LOG_WARNING(LogPGXScaffold, TEXT("FPGXScaffoldLogger: Failed to create log directory %s"), *LogDir);
-		return FString();
-	}
-
 	const FString SafeTemplateToken = SanitizeTemplateTokenForFileName(SessionTemplateId.ToString());
 	const FString PlanShort = SessionPlanId.ToString(EGuidFormats::Digits).Left(8);
 	FString FileName = FString::Printf(TEXT("scaffold_%s_%s_%s.json"),
@@ -134,9 +128,9 @@ FString FPGXScaffoldLogger::EndSession(const FPGXScaffoldExecutionResult& Result
 	}
 
 	FString NormalizedFilePath;
-	if (!FPGXEditorPathGuard::IsPathStrictlyUnderRoot(
+	if (!FPGXEditorPathGuard::IsWritePathStrictlyUnderRoot(
 		FPaths::Combine(LogDir, FileName),
-		LogDir,
+		FPaths::ProjectDir(),
 		NormalizedFilePath,
 		nullptr,
 		false))
@@ -144,15 +138,32 @@ FString FPGXScaffoldLogger::EndSession(const FPGXScaffoldExecutionResult& Result
 		PGX_LOG_WARNING(LogPGXScaffold, TEXT("FPGXScaffoldLogger: Path guard rejected log path"));
 		return FString();
 	}
-
-	if (FFileHelper::SaveStringToFile(JsonString, *NormalizedFilePath))
+	if (!IFileManager::Get().MakeDirectory(*LogDir, true))
 	{
-		PGX_LOG_INFO(LogPGXScaffold, TEXT("FPGXScaffoldLogger: Audit log saved to %s"), *NormalizedFilePath);
-		SessionEntries.Empty();
-		return NormalizedFilePath;
+		PGX_LOG_WARNING(LogPGXScaffold, TEXT("FPGXScaffoldLogger: Failed to create log directory %s"), *LogDir);
+		return FString();
 	}
 
-	PGX_LOG_WARNING(LogPGXScaffold, TEXT("FPGXScaffoldLogger: Failed to save audit log to %s"), *NormalizedFilePath);
+	FString RevalidatedFilePath;
+	if (!FPGXEditorPathGuard::IsWritePathStrictlyUnderRoot(
+		NormalizedFilePath,
+		FPaths::ProjectDir(),
+		RevalidatedFilePath,
+		nullptr,
+		false))
+	{
+		PGX_LOG_WARNING(LogPGXScaffold, TEXT("FPGXScaffoldLogger: Log path became unsafe before write"));
+		return FString();
+	}
+
+	if (FFileHelper::SaveStringToFile(JsonString, *RevalidatedFilePath))
+	{
+		PGX_LOG_INFO(LogPGXScaffold, TEXT("FPGXScaffoldLogger: Audit log saved to %s"), *RevalidatedFilePath);
+		SessionEntries.Empty();
+		return RevalidatedFilePath;
+	}
+
+	PGX_LOG_WARNING(LogPGXScaffold, TEXT("FPGXScaffoldLogger: Failed to save audit log to %s"), *RevalidatedFilePath);
 	return FString();
 }
 

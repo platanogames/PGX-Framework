@@ -489,7 +489,7 @@ FDocValidationReport SDocWindow::RunValidation()
 
 		FString GuardedPath;
 		FString GuardError;
-		if (!FPGXEditorPathGuard::IsPathStrictlyUnderRoot(CandidatePath, FPaths::ProjectDir(), GuardedPath, &GuardError))
+		if (!FPGXEditorPathGuard::IsWritePathStrictlyUnderRoot(CandidatePath, FPaths::ProjectDir(), GuardedPath, &GuardError))
 		{
 			PGX_LOG_ERROR(LogPGXDocs, TEXT("PGXDocs: Rejected ValidationReportPath '%s': %s"),
 				*Snapshot.ValidationReportPath, *GuardError);
@@ -500,13 +500,25 @@ FDocValidationReport SDocWindow::RunValidation()
 		if (FJsonObjectConverter::UStructToJsonObjectString(FDocValidationReport::StaticStruct(), &Report, JsonOutput, 0, 0))
 		{
 			IFileManager::Get().MakeDirectory(*FPaths::GetPath(GuardedPath), true);
-			if (FFileHelper::SaveStringToFile(JsonOutput, *GuardedPath, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
+
+			FString RevalidatedPath;
+			if (!FPGXEditorPathGuard::IsWritePathStrictlyUnderRoot(
+				GuardedPath,
+				FPaths::ProjectDir(),
+				RevalidatedPath,
+				&GuardError))
 			{
-				PGX_LOG_INFO(LogPGXDocs, TEXT("PGXDocs: Validation report exported to %s"), *GuardedPath);
+				PGX_LOG_ERROR(LogPGXDocs, TEXT("PGXDocs: Validation report path became unsafe: %s"), *GuardError);
+				return Report;
+			}
+
+			if (FFileHelper::SaveStringToFile(JsonOutput, *RevalidatedPath, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
+			{
+				PGX_LOG_INFO(LogPGXDocs, TEXT("PGXDocs: Validation report exported to %s"), *RevalidatedPath);
 			}
 			else
 			{
-				PGX_LOG_ERROR(LogPGXDocs, TEXT("PGXDocs: Failed to export validation report to %s"), *GuardedPath);
+				PGX_LOG_ERROR(LogPGXDocs, TEXT("PGXDocs: Failed to export validation report to %s"), *RevalidatedPath);
 			}
 		}
 		else

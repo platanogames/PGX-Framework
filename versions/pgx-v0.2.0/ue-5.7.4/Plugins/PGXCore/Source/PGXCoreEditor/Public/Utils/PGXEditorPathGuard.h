@@ -33,6 +33,18 @@ public:
 		bool bAllowEqualToRoot = false);
 
 	/**
+	 * EN: Validate a path for a mutating filesystem operation. Applies the lexical
+	 *     checks above, then rejects every existing symlink, junction, or reparse-point
+	 *     component beneath the allowed root. Missing regular children remain valid.
+	 */
+	static bool IsWritePathStrictlyUnderRoot(
+		const FString& CandidatePath,
+		const FString& AllowedRootDir,
+		FString& OutNormalizedPath,
+		FString* OutError = nullptr,
+		bool bAllowEqualToRoot = false);
+
+	/**
 	 * EN: Validate and normalize a relative sub-path (no drive letter, no leading
 	 *     slash, no '.' or '..' segments, no forbidden characters or reserved device names).
 	 */

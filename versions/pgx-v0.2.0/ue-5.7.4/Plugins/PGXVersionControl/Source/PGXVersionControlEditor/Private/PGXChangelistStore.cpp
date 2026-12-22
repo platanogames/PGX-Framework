@@ -61,9 +61,11 @@ bool FPGXChangelistStore::ValidateAndResolveSavePath(const FString& RawPath, FSt
 		: RawPath;
 
 	FString DummyError;
-	if (FPGXEditorPathGuard::IsPathStrictlyUnderRoot(Candidate, FPaths::ProjectDir(), OutGuardedPath, &DummyError)
-		|| FPGXEditorPathGuard::IsPathStrictlyUnderRoot(Candidate, FPaths::ProjectSavedDir(), OutGuardedPath, &DummyError)
-		|| FPGXEditorPathGuard::IsPathStrictlyUnderRoot(Candidate, FPaths::ProjectIntermediateDir(), OutGuardedPath, &DummyError))
+	if (FPGXEditorPathGuard::IsWritePathStrictlyUnderRoot(
+		Candidate,
+		FPaths::ProjectDir(),
+		OutGuardedPath,
+		&DummyError))
 	{
 		return true;
 	}
@@ -90,6 +92,25 @@ bool FPGXChangelistStore::TryLoadFromPath(
 	EPGXVersionControlOperationStatus& OutFailureStatus,
 	FString& OutFailureMsg)
 {
+	auto QuarantineCorruptFile = [this](const FString& RawSourcePath) -> bool
+	{
+		FString GuardedSourcePath;
+		FString GuardedCorruptPath;
+		FString GuardError;
+		const FString RawCorruptPath = FString::Printf(
+			TEXT("%s.corrupt.%s"),
+			*RawSourcePath,
+			*FGuid::NewGuid().ToString(EGuidFormats::Digits));
+
+		if (!ValidateAndResolveSavePath(RawSourcePath, GuardedSourcePath, GuardError)
+			|| !ValidateAndResolveSavePath(RawCorruptPath, GuardedCorruptPath, GuardError))
+		{
+			return false;
+		}
+
+		return FPlatformFileManager::Get().GetPlatformFile().MoveFile(*GuardedCorruptPath, *GuardedSourcePath);
+	};
+
 	FString JsonString;
 	if (!FFileHelper::LoadFileToString(JsonString, *FilePath))
 	{
@@ -104,8 +125,7 @@ bool FPGXChangelistStore::TryLoadFromPath(
 	{
 		if (bBackupOnFailure)
 		{
-			const FString CorruptPath = FString::Printf(TEXT("%s.corrupt.%s"), *FilePath, *FGuid::NewGuid().ToString(EGuidFormats::Digits));
-			FPlatformFileManager::Get().GetPlatformFile().MoveFile(*CorruptPath, *FilePath);
+			QuarantineCorruptFile(FilePath);
 		}
 		OutFailureStatus = EPGXVersionControlOperationStatus::JsonParseFailed;
 		OutFailureMsg = TEXT("Failed to parse changelist JSON");
@@ -117,8 +137,7 @@ bool FPGXChangelistStore::TryLoadFromPath(
 	{
 		if (bBackupOnFailure)
 		{
-			const FString CorruptPath = FString::Printf(TEXT("%s.corrupt.%s"), *FilePath, *FGuid::NewGuid().ToString(EGuidFormats::Digits));
-			FPlatformFileManager::Get().GetPlatformFile().MoveFile(*CorruptPath, *FilePath);
+			QuarantineCorruptFile(FilePath);
 		}
 		OutFailureStatus = EPGXVersionControlOperationStatus::VersionMismatch;
 		OutFailureMsg = FString::Printf(TEXT("Changelist JSON version mismatch (expected %d)"), JsonVersion);
@@ -334,16 +353,54 @@ FPGXVersionControlOperationResult FPGXChangelistStore::SaveWithResult()
 
 	// EN: Atomic write — unique .tmp suffix avoids collision across concurrent saves
 	// ES: Escritura atomica — sufijo .tmp unico evita colisiones entre guardados concurrentes
-	const FString TmpPath = FString::Printf(TEXT("%s.%s.tmp"), *FinalPath, *FGuid::NewGuid().ToString(EGuidFormats::Digits));
-	const FString BackupPath = FinalPath + TEXT(".bak");
+	FString TmpPath = FString::Printf(TEXT("%s.%s.tmp"), *FinalPath, *FGuid::NewGuid().ToString(EGuidFormats::Digits));
+	FString BackupPath = FinalPath + TEXT(".bak");
+
+	auto RevalidateWriteArtifacts = [this, &FinalPath, &TmpPath, &BackupPath, &GuardError]() -> bool
+	{
+		FString CheckedFinalPath;
+		FString CheckedTmpPath;
+		FString CheckedBackupPath;
+		if (!ValidateAndResolveSavePath(FinalPath, CheckedFinalPath, GuardError)
+			|| !ValidateAndResolveSavePath(TmpPath, CheckedTmpPath, GuardError)
+			|| !ValidateAndResolveSavePath(BackupPath, CheckedBackupPath, GuardError))
+		{
+			return false;
+		}
+
+		FinalPath = MoveTemp(CheckedFinalPath);
+		TmpPath = MoveTemp(CheckedTmpPath);
+		BackupPath = MoveTemp(CheckedBackupPath);
+		return true;
+	};
+
+	if (!RevalidateWriteArtifacts())
+	{
+		PGX_LOG_ERROR(LogPGXVersionControl, TEXT("ChangelistStore: Write artifact path rejected before directory creation: %s"), *GuardError);
+		SetLastOperationResult(EPGXVersionControlOperationStatus::PathValidationFailed, GuardError, FinalPath);
+		return LastOperationResult;
+	}
 
 	IPlatformFile& PlatformFile = FPlatformFileManager::Get().GetPlatformFile();
 	PlatformFile.CreateDirectoryTree(*FPaths::GetPath(FinalPath));
+	if (!RevalidateWriteArtifacts())
+	{
+		PGX_LOG_ERROR(LogPGXVersionControl, TEXT("ChangelistStore: Write artifact path became unsafe before temporary write: %s"), *GuardError);
+		SetLastOperationResult(EPGXVersionControlOperationStatus::PathValidationFailed, GuardError, FinalPath);
+		return LastOperationResult;
+	}
 
 	if (!FFileHelper::SaveStringToFile(JsonString, *TmpPath, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
 	{
 		PGX_LOG_ERROR(LogPGXVersionControl, TEXT("ChangelistStore: Failed to write temporary file %s."), *TmpPath);
 		SetLastOperationResult(EPGXVersionControlOperationStatus::TempWriteFailed, TEXT("Failed to write temporary changelist file"), TmpPath);
+		return LastOperationResult;
+	}
+
+	if (!RevalidateWriteArtifacts())
+	{
+		PGX_LOG_ERROR(LogPGXVersionControl, TEXT("ChangelistStore: Write artifact path became unsafe before atomic replace: %s"), *GuardError);
+		SetLastOperationResult(EPGXVersionControlOperationStatus::PathValidationFailed, GuardError, FinalPath);
 		return LastOperationResult;
 	}
 

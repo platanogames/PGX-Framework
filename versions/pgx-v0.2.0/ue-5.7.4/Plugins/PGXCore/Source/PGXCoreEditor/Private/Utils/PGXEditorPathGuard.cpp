@@ -5,6 +5,13 @@
 #include "Misc/PackageName.h"
 #include "Misc/Paths.h"
 
+#if PLATFORM_WINDOWS
+#include "Windows/WindowsHWrapper.h"
+#elif PLATFORM_UNIX || PLATFORM_MAC
+#include <cerrno>
+#include <sys/stat.h>
+#endif
+
 namespace
 {
 	bool HasControlOrForbiddenChars(const FString& Segment, bool bAllowColon)
@@ -80,6 +87,96 @@ namespace
 		{
 			*OutError = Message;
 		}
+	}
+
+	enum class EPhysicalComponentState : uint8
+	{
+		Safe,
+		Missing,
+		LinkOrReparsePoint,
+		Unverifiable
+	};
+
+	EPhysicalComponentState GetPhysicalComponentState(const FString& Path, FString& OutDetail)
+	{
+#if PLATFORM_WINDOWS
+		const DWORD Attributes = ::GetFileAttributesW(*Path);
+		if (Attributes == INVALID_FILE_ATTRIBUTES)
+		{
+			const DWORD LastError = ::GetLastError();
+			if (LastError == ERROR_FILE_NOT_FOUND || LastError == ERROR_PATH_NOT_FOUND)
+			{
+				return EPhysicalComponentState::Missing;
+			}
+
+			OutDetail = FString::Printf(TEXT("GetFileAttributesW failed with error %lu"), LastError);
+			return EPhysicalComponentState::Unverifiable;
+		}
+
+		return (Attributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0
+			? EPhysicalComponentState::LinkOrReparsePoint
+			: EPhysicalComponentState::Safe;
+#elif PLATFORM_UNIX || PLATFORM_MAC
+		const FTCHARToUTF8 Utf8Path(*Path);
+		struct stat StatBuffer;
+		if (::lstat(Utf8Path.Get(), &StatBuffer) == 0)
+		{
+			return S_ISLNK(StatBuffer.st_mode)
+				? EPhysicalComponentState::LinkOrReparsePoint
+				: EPhysicalComponentState::Safe;
+		}
+
+		const int32 LastError = errno;
+		if (LastError == ENOENT || LastError == ENOTDIR)
+		{
+			return EPhysicalComponentState::Missing;
+		}
+
+		OutDetail = FString::Printf(TEXT("lstat failed with error %d"), LastError);
+		return EPhysicalComponentState::Unverifiable;
+#else
+		OutDetail = TEXT("physical link inspection is unsupported on this platform");
+		return EPhysicalComponentState::Unverifiable;
+#endif
+	}
+
+	bool ValidateExistingComponentsDoNotLink(
+		const FString& CanonicalRoot,
+		const FString& RelativeRemainder,
+		FString* OutError)
+	{
+		TArray<FString> Segments;
+		RelativeRemainder.ParseIntoArray(Segments, TEXT("/"), /*bCullEmpty=*/true);
+
+		FString CurrentPath = CanonicalRoot;
+		for (const FString& Segment : Segments)
+		{
+			CurrentPath = FPaths::Combine(CurrentPath, Segment);
+
+			FString Detail;
+			switch (GetPhysicalComponentState(CurrentPath, Detail))
+			{
+			case EPhysicalComponentState::Safe:
+				break;
+			case EPhysicalComponentState::Missing:
+				// No deeper component can exist until this missing component is created.
+				return true;
+			case EPhysicalComponentState::LinkOrReparsePoint:
+				SetError(OutError, FString::Printf(
+					TEXT("Path component '%s' is a symbolic link, junction, or reparse point."),
+					*CurrentPath));
+				return false;
+			case EPhysicalComponentState::Unverifiable:
+			default:
+				SetError(OutError, FString::Printf(
+					TEXT("Cannot verify physical path component '%s' (%s)."),
+					*CurrentPath,
+					*Detail));
+				return false;
+			}
+		}
+
+		return true;
 	}
 }
 
@@ -288,6 +385,50 @@ bool FPGXEditorPathGuard::IsPathStrictlyUnderRoot(
 	}
 
 	OutNormalizedPath = FullCandidate;
+	return true;
+}
+
+bool FPGXEditorPathGuard::IsWritePathStrictlyUnderRoot(
+	const FString& CandidatePath,
+	const FString& AllowedRootDir,
+	FString& OutNormalizedPath,
+	FString* OutError,
+	bool bAllowEqualToRoot)
+{
+	if (!IsPathStrictlyUnderRoot(
+		CandidatePath,
+		AllowedRootDir,
+		OutNormalizedPath,
+		OutError,
+		bAllowEqualToRoot))
+	{
+		return false;
+	}
+
+	const FString CanonicalRoot = NormalizeCanonicalDir(AllowedRootDir);
+
+#if PLATFORM_WINDOWS
+	const ESearchCase::Type PathCompare = ESearchCase::IgnoreCase;
+#else
+	const ESearchCase::Type PathCompare = ESearchCase::CaseSensitive;
+#endif
+
+	if (OutNormalizedPath.Equals(CanonicalRoot, PathCompare))
+	{
+		return true;
+	}
+
+	const FString RootPrefix = CanonicalRoot.EndsWith(TEXT("/"))
+		? CanonicalRoot
+		: (CanonicalRoot + TEXT("/"));
+	const FString RelativeRemainder = OutNormalizedPath.RightChop(RootPrefix.Len());
+
+	if (!ValidateExistingComponentsDoNotLink(CanonicalRoot, RelativeRemainder, OutError))
+	{
+		OutNormalizedPath.Reset();
+		return false;
+	}
+
 	return true;
 }
 

@@ -30,6 +30,7 @@ private:
 	struct FExecutionTrackState
 	{
 		FString ContentRoot;
+		FString WriteAuthorizationRoot;
 		TArray<FString> CreatedFolders;
 		TArray<FString> CreatedAssetDiskPaths;
 		TArray<FString> CreatedLongPackageNames;

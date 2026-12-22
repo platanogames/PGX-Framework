@@ -4,10 +4,56 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "CoreMinimal.h"
+#include "HAL/FileManager.h"
 #include "Misc/AutomationTest.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Guid.h"
 #include "Misc/Paths.h"
 #include "Style/PGXVisualTokens.h"
 #include "Utils/PGXEditorPathGuard.h"
+
+#if PLATFORM_WINDOWS
+#include "Windows/WindowsHWrapper.h"
+#elif PLATFORM_UNIX || PLATFORM_MAC
+#include <unistd.h>
+#endif
+
+namespace
+{
+	bool CreatePathGuardTestLink(const FString& Target, const FString& LinkPath, bool bDirectory)
+	{
+#if PLATFORM_WINDOWS
+		DWORD Flags = bDirectory ? SYMBOLIC_LINK_FLAG_DIRECTORY : 0;
+#if defined(SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE)
+		Flags |= SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE;
+#endif
+		return ::CreateSymbolicLinkW(*LinkPath, *Target, Flags) != 0;
+#elif PLATFORM_UNIX || PLATFORM_MAC
+		const FTCHARToUTF8 Utf8Target(*Target);
+		const FTCHARToUTF8 Utf8Link(*LinkPath);
+		return ::symlink(Utf8Target.Get(), Utf8Link.Get()) == 0;
+#else
+		return false;
+#endif
+	}
+
+	void DeletePathGuardTestLink(const FString& LinkPath, bool bDirectory)
+	{
+#if PLATFORM_WINDOWS
+		if (bDirectory)
+		{
+			::RemoveDirectoryW(*LinkPath);
+		}
+		else
+		{
+			::DeleteFileW(*LinkPath);
+		}
+#elif PLATFORM_UNIX || PLATFORM_MAC
+		const FTCHARToUTF8 Utf8Link(*LinkPath);
+		::unlink(Utf8Link.Get());
+#endif
+	}
+}
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPGXCoreEditor_PathGuardSafetyTest,
 	"PGX.CoreEditor.PathGuard.FilesystemAndPackageValidation",
@@ -26,6 +72,47 @@ bool FPGXCoreEditor_PathGuardSafetyTest::RunTest(const FString& /*Parameters*/)
 		FPGXEditorPathGuard::IsPathStrictlyUnderRoot(EscapedChild, Root, NormalizedPath));
 	TestFalse(TEXT("Root itself fails strict child check"),
 		FPGXEditorPathGuard::IsPathStrictlyUnderRoot(Root, Root, NormalizedPath));
+
+	const FString TestId = FGuid::NewGuid().ToString(EGuidFormats::Digits);
+	const FString LinkTestRoot = FPaths::Combine(Root, TEXT("PGXPathGuardTests"), TestId);
+	const FString OutsideRoot = FPaths::Combine(Root, TEXT("PGXPathGuardOutside"), TestId);
+	IFileManager::Get().MakeDirectory(*LinkTestRoot, true);
+	IFileManager::Get().MakeDirectory(*OutsideRoot, true);
+
+	const FString OutsideFile = FPaths::Combine(OutsideRoot, TEXT("outside.json"));
+	FFileHelper::SaveStringToFile(TEXT("outside"), *OutsideFile);
+
+	const FString FinalFileLink = FPaths::Combine(LinkTestRoot, TEXT("linked.json"));
+	if (CreatePathGuardTestLink(OutsideFile, FinalFileLink, /*bDirectory=*/false))
+	{
+		TestFalse(TEXT("Final-file symbolic link is rejected"),
+			FPGXEditorPathGuard::IsWritePathStrictlyUnderRoot(FinalFileLink, LinkTestRoot, NormalizedPath));
+		DeletePathGuardTestLink(FinalFileLink, /*bDirectory=*/false);
+	}
+	else
+	{
+		AddWarning(TEXT("Platform did not permit final-file symbolic link setup; assertion skipped."));
+	}
+
+	const FString ParentDirectoryLink = FPaths::Combine(LinkTestRoot, TEXT("LinkedParent"));
+	if (CreatePathGuardTestLink(OutsideRoot, ParentDirectoryLink, /*bDirectory=*/true))
+	{
+		const FString ChildThroughLink = FPaths::Combine(ParentDirectoryLink, TEXT("child.json"));
+		TestFalse(TEXT("Parent-directory symbolic link is rejected"),
+			FPGXEditorPathGuard::IsWritePathStrictlyUnderRoot(ChildThroughLink, LinkTestRoot, NormalizedPath));
+		DeletePathGuardTestLink(ParentDirectoryLink, /*bDirectory=*/true);
+	}
+	else
+	{
+		AddWarning(TEXT("Platform did not permit parent-directory symbolic link setup; assertion skipped."));
+	}
+
+	TestTrue(TEXT("Missing regular child remains a valid write destination"),
+		FPGXEditorPathGuard::IsWritePathStrictlyUnderRoot(
+			FPaths::Combine(LinkTestRoot, TEXT("regular.json")), LinkTestRoot, NormalizedPath));
+
+	IFileManager::Get().DeleteDirectory(*LinkTestRoot, /*RequireExists=*/false, /*Tree=*/true);
+	IFileManager::Get().DeleteDirectory(*OutsideRoot, /*RequireExists=*/false, /*Tree=*/true);
 
 	FString Sanitized;
 	TestTrue(TEXT("Valid relative subpath sanitizes"),

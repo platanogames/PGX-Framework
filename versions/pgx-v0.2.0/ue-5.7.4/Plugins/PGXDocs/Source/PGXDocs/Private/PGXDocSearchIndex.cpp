@@ -4,6 +4,7 @@
 #include "PGXDocSearchIndex.h"
 #include "Logging/PGXLogMacros.h"
 #include "PGXDocsModule.h"
+#include "Utils/PGXEditorPathGuard.h"
 #include "HAL/FileManager.h"
 #include "Hash/CityHash.h"
 #include "Internationalization/Regex.h"
@@ -516,7 +517,23 @@ bool FDocSearchIndex::SaveCache(const FString& CachePath) const
 		return false;
 	}
 
-	IFileManager::Get().MakeDirectory(*FPaths::GetPath(CachePath), true);
+	FString GuardedCachePath;
+	FString GuardError;
+	if (!FPGXEditorPathGuard::IsWritePathStrictlyUnderRoot(
+		CachePath,
+		FPaths::ProjectDir(),
+		GuardedCachePath,
+		&GuardError))
+	{
+		PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Cache write path rejected: %s"), *GuardError);
+		return false;
+	}
+
+	if (!IFileManager::Get().MakeDirectory(*FPaths::GetPath(GuardedCachePath), true))
+	{
+		PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Failed to create cache directory for %s"), *GuardedCachePath);
+		return false;
+	}
 
 	TSharedRef<FJsonObject> RootObj = MakeShared<FJsonObject>();
 	RootObj->SetNumberField(TEXT("cacheVersion"), CacheFormatVersion);
@@ -563,7 +580,21 @@ bool FDocSearchIndex::SaveCache(const FString& CachePath) const
 		return false;
 	}
 
-	return FFileHelper::SaveStringToFile(OutputString, *CachePath, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+	FString RevalidatedCachePath;
+	if (!FPGXEditorPathGuard::IsWritePathStrictlyUnderRoot(
+		GuardedCachePath,
+		FPaths::ProjectDir(),
+		RevalidatedCachePath,
+		&GuardError))
+	{
+		PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Cache write path became unsafe: %s"), *GuardError);
+		return false;
+	}
+
+	return FFileHelper::SaveStringToFile(
+		OutputString,
+		*RevalidatedCachePath,
+		FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
 }
 
 bool FDocSearchIndex::LoadCache(const FString& CachePath)
