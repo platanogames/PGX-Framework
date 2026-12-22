@@ -963,17 +963,35 @@ void SPGXScaffoldTab::OnExportJsonClicked()
 
 	FString NormalizedFilePath;
 	if (!FPGXEditorPathGuard::IsSafeFileName(FileName) ||
-		!FPGXEditorPathGuard::IsPathStrictlyUnderRoot(FPaths::Combine(LogDir, FileName), LogDir, NormalizedFilePath, nullptr, false))
+		!FPGXEditorPathGuard::IsWritePathStrictlyUnderRoot(
+			FPaths::Combine(LogDir, FileName),
+			FPaths::ProjectDir(),
+			NormalizedFilePath,
+			nullptr,
+			false))
 	{
 		UPGXEditorNotification::ShowError(LOCTEXT("ExportGuardFail", "Export path rejected by path guard"));
 		return;
 	}
 
 	IFileManager::Get().MakeDirectory(*LogDir, true);
-	if (FFileHelper::SaveStringToFile(JsonStr, *NormalizedFilePath))
+
+	FString RevalidatedFilePath;
+	if (!FPGXEditorPathGuard::IsWritePathStrictlyUnderRoot(
+		NormalizedFilePath,
+		FPaths::ProjectDir(),
+		RevalidatedFilePath,
+		nullptr,
+		false))
+	{
+		UPGXEditorNotification::ShowError(LOCTEXT("ExportGuardRevalidationFail", "Export path became unsafe before write"));
+		return;
+	}
+
+	if (FFileHelper::SaveStringToFile(JsonStr, *RevalidatedFilePath))
 	{
 		UPGXEditorNotification::ShowInfo(
-			FText::Format(LOCTEXT("ExportOK", "Plan exported to {0}"), FText::FromString(NormalizedFilePath)));
+			FText::Format(LOCTEXT("ExportOK", "Plan exported to {0}"), FText::FromString(RevalidatedFilePath)));
 	}
 	else
 	{

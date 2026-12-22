@@ -336,7 +336,7 @@ void FDocSystem::Initialize(const UPGXDocsConfig* Config)
 
 	FString SafeCachePath;
 	FString CachePathError;
-	if (FPGXEditorPathGuard::IsPathStrictlyUnderRoot(RelativeCacheSetting, FPaths::ProjectDir(), SafeCachePath, &CachePathError))
+	if (FPGXEditorPathGuard::IsWritePathStrictlyUnderRoot(RelativeCacheSetting, FPaths::ProjectDir(), SafeCachePath, &CachePathError))
 	{
 		CachedIndexCachePath = SafeCachePath;
 	}
@@ -344,10 +344,25 @@ void FDocSystem::Initialize(const UPGXDocsConfig* Config)
 	{
 		PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Unsafe IndexCachePath '%s' (%s) — falling back to default Saved/PGXDocs/index.json"),
 			*RelativeCacheSetting, *CachePathError);
-		CachedIndexCachePath = FPaths::ConvertRelativePathToFull(FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("PGXDocs/index.json")));
+
+		const FString DefaultCachePath = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("PGXDocs/index.json"));
+		FString DefaultCacheError;
+		if (FPGXEditorPathGuard::IsWritePathStrictlyUnderRoot(
+			DefaultCachePath,
+			FPaths::ProjectDir(),
+			SafeCachePath,
+			&DefaultCacheError))
+		{
+			CachedIndexCachePath = SafeCachePath;
+		}
+		else
+		{
+			PGX_LOG_ERROR(LogPGXDocs, TEXT("PGXDocs: Default index cache path is unsafe (%s) — disk cache disabled"),
+				*DefaultCacheError);
+		}
 	}
 
-	if (SearchIndex.LoadCache(CachedIndexCachePath))
+	if (!CachedIndexCachePath.IsEmpty() && SearchIndex.LoadCache(CachedIndexCachePath))
 	{
 		ReconcileSearchCache();
 	}
@@ -407,7 +422,21 @@ void FDocSystem::Shutdown()
 
 	if (!CachedIndexCachePath.IsEmpty())
 	{
-		SearchIndex.SaveCache(CachedIndexCachePath);
+		FString RevalidatedCachePath;
+		FString CachePathError;
+		if (FPGXEditorPathGuard::IsWritePathStrictlyUnderRoot(
+			CachedIndexCachePath,
+			FPaths::ProjectDir(),
+			RevalidatedCachePath,
+			&CachePathError))
+		{
+			SearchIndex.SaveCache(RevalidatedCachePath);
+		}
+		else
+		{
+			PGX_LOG_WARNING(LogPGXDocs, TEXT("PGXDocs: Index cache path became unsafe before shutdown (%s) — cache write skipped"),
+				*CachePathError);
+		}
 	}
 
 	DocumentCache.Empty();
